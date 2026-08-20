@@ -1,0 +1,2434 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Duplicate Guard</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1250px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            font-size: 40px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 30px;
+        }
+
+        header p {
+            margin: 5px 0 0;
+            color: #666;
+            font-size: 15px;
+        }
+
+        button {
+            border: none;
+            padding: 9px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            opacity: 0.9;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .refresh {
+            background: #222;
+            color: white;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .card h3 {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .number {
+            font-size: 30px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .section {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            gap: 15px;
+        }
+
+        .section-header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: minmax(250px, 1fr) 170px 190px;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-box,
+        .filter-select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .search-box:focus,
+        .filter-select:focus {
+            border-color: #888;
+        }
+
+        .results-info {
+            color: #777;
+            font-size: 12px;
+            margin-bottom: 14px;
+        }
+
+        .duplicate-group {
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 18px;
+            background: #fafafa;
+        }
+
+        .duplicate-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 14px;
+        }
+
+        .duplicate-title {
+            font-size: 17px;
+            font-weight: bold;
+            word-break: break-word;
+        }
+
+        .duplicate-info {
+            color: #666;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .wasted {
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .recommendation {
+            background: #f0f7f1;
+            border: 1px solid #c8e6c9;
+            border-radius: 9px;
+            padding: 13px;
+            margin-bottom: 13px;
+        }
+
+        .recommendation-title {
+            font-size: 11px;
+            font-weight: bold;
+            color: #287a31;
+            margin-bottom: 6px;
+        }
+
+        .recommendation-file {
+            font-size: 14px;
+            font-weight: bold;
+            word-break: break-word;
+        }
+
+        .recommendation-path {
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
+            word-break: break-all;
+        }
+
+        .recommendation-reasons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 8px;
+        }
+
+        .reason {
+            background: white;
+            border: 1px solid #d8e8d9;
+            padding: 4px 7px;
+            border-radius: 5px;
+            font-size: 10px;
+            color: #555;
+        }
+
+        .duplicate-file {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: white;
+            border: 1px solid #e2e2e2;
+            border-radius: 8px;
+            padding: 13px;
+            margin-top: 8px;
+        }
+
+        .duplicate-file.selected {
+            border: 2px solid #333;
+            background: #f7f7f7;
+        }
+
+        .keep-radio {
+            margin-top: 4px;
+            width: 17px;
+            height: 17px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .file-details {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .file-path {
+            color: #777;
+            font-size: 11px;
+            margin-top: 4px;
+            word-break: break-all;
+        }
+
+        .file-size {
+            color: #777;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .keep-label {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 4px 7px;
+            border-radius: 5px;
+            background: #e8f5e9;
+            color: #287a31;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .file-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .open-button {
+            background: #222;
+            color: white;
+        }
+
+        .reveal-button {
+            background: #eee;
+            color: #333;
+        }
+
+        .recycle-button {
+            background: #fff3cd;
+            color: #7a5b00;
+            border: 1px solid #ffe08a;
+        }
+
+        .recycle-selected-button {
+            margin-top: 15px;
+            background: #fff3cd;
+            color: #7a5b00;
+            border: 1px solid #ffe08a;
+            width: 100%;
+        }
+
+        .no-duplicates {
+            text-align: center;
+            padding: 35px;
+            color: #777;
+        }
+
+        .folder {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 9px;
+        }
+
+        .folder-path {
+            word-break: break-all;
+            font-size: 13px;
+        }
+
+        .folder-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .add {
+            background: #222;
+            color: white;
+        }
+
+        .remove {
+            background: #eee;
+            color: #c00;
+        }
+
+        .extensions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .extension {
+            background: #eee;
+            padding: 6px 9px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .status {
+            margin-top: 10px;
+            color: #777;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .safe-note {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f0f7f1;
+            border: 1px solid #c8e6c9;
+            border-radius: 8px;
+            color: #287a31;
+            font-size: 11px;
+        }
+
+        @media (max-width: 850px) {
+
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .container {
+                padding: 15px;
+            }
+
+            header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 15px;
+            }
+
+            .duplicate-header {
+                flex-direction: column;
+            }
+
+            .duplicate-file {
+                flex-wrap: wrap;
+            }
+
+            .file-actions {
+                width: 100%;
+            }
+
+            .file-actions button {
+                flex: 1;
+            }
+
+            .folder {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .folder-actions {
+                width: 100%;
+            }
+
+            .folder-actions button {
+                flex: 1;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+    <header>
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                🛡️
+            </div>
+
+            <div>
+
+                <h1>
+                    Duplicate Guard
+                </h1>
+
+                <p>
+                    Protecting your files from duplicates
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <button
+            class="refresh"
+            onclick="loadDashboard()"
+        >
+            🔄 Refresh
+        </button>
+
+    </header>
+
+
+
+    <!-- STATISTICS -->
+
+    <div class="cards">
+
+        <div class="card">
+
+            <h3>
+                Indexed Files
+            </h3>
+
+            <div
+                class="number"
+                id="fileCount"
+            >
+                -
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <h3>
+                Monitored Folders
+            </h3>
+
+            <div
+                class="number"
+                id="folderCount"
+            >
+                -
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <h3>
+                Duplicate Groups
+            </h3>
+
+            <div
+                class="number"
+                id="duplicateCount"
+            >
+                -
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <h3>
+                Wasted Storage
+            </h3>
+
+            <div
+                class="number"
+                id="wastedSpace"
+            >
+                -
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- DUPLICATE GROUPS -->
+
+    <div class="section">
+
+        <div class="section-header">
+
+            <h2>
+                ♻️ Duplicate Groups
+            </h2>
+
+        </div>
+
+
+        <div class="filters">
+
+            <input
+                type="text"
+                class="search-box"
+                id="searchBox"
+                placeholder="🔎 Search files or paths..."
+                oninput="applyFilters()"
+            >
+
+
+            <select
+                class="filter-select"
+                id="typeFilter"
+                onchange="applyFilters()"
+            >
+
+                <option value="all">
+                    All File Types
+                </option>
+
+                <option value=".pdf">PDF</option>
+                <option value=".doc">DOC</option>
+                <option value=".docx">DOCX</option>
+                <option value=".ppt">PPT</option>
+                <option value=".pptx">PPTX</option>
+                <option value=".xls">XLS</option>
+                <option value=".xlsx">XLSX</option>
+                <option value=".txt">TXT</option>
+                <option value=".csv">CSV</option>
+                <option value=".jpg">JPG</option>
+                <option value=".jpeg">JPEG</option>
+                <option value=".png">PNG</option>
+                <option value=".zip">ZIP</option>
+
+            </select>
+
+
+            <select
+                class="filter-select"
+                id="sortFilter"
+                onchange="applyFilters()"
+            >
+
+                <option value="wasted">
+                    Sort: Wasted Space
+                </option>
+
+                <option value="count">
+                    Sort: Number of Copies
+                </option>
+
+                <option value="name">
+                    Sort: Name
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div
+            class="results-info"
+            id="resultsInfo"
+        >
+            Loading duplicate groups...
+        </div>
+
+
+        <div id="duplicateGroups">
+            Loading...
+        </div>
+
+    </div>
+
+
+
+    <!-- FOLDERS -->
+
+    <div class="section">
+
+        <div class="section-header">
+
+            <h2>
+                📁 Monitored Folders
+            </h2>
+
+            <button
+                class="add"
+                onclick="addFolder()"
+            >
+                + Add Folder
+            </button>
+
+        </div>
+
+
+        <div id="folders">
+            Loading...
+        </div>
+
+    </div>
+
+
+
+    <!-- SUPPORTED FILE TYPES -->
+
+    <div class="section">
+
+        <div class="section-header">
+
+            <h2>
+                📄 Supported File Types
+            </h2>
+
+        </div>
+
+
+        <div
+            class="extensions"
+            id="extensions"
+        >
+            Loading...
+        </div>
+
+
+        <div class="safe-note">
+
+            ♻️ Files removed from the dashboard are
+            moved to the Windows Recycle Bin.
+            They are not permanently deleted.
+
+        </div>
+
+    </div>
+
+
+
+    <div
+        class="status"
+        id="status"
+    ></div>
+
+
+</div>
+
+
+
+<script>
+
+let allDuplicateGroups = [];
+
+
+// ======================================================
+// LOAD DASHBOARD
+// ======================================================
+
+async function loadDashboard() {
+
+    try {
+
+        const statusResponse =
+            await fetch(
+                "/status?time=" +
+                Date.now()
+            );
+
+
+        if (!statusResponse.ok) {
+
+            throw new Error(
+                "Status API error: " +
+                statusResponse.status
+            );
+
+        }
+
+
+        const data =
+            await statusResponse.json();
+
+
+        const duplicateResponse =
+            await fetch(
+                "/duplicates?time=" +
+                Date.now()
+            );
+
+
+        if (!duplicateResponse.ok) {
+
+            throw new Error(
+                "Duplicate API error: " +
+                duplicateResponse.status
+            );
+
+        }
+
+
+        const duplicateData =
+            await duplicateResponse.json();
+
+
+        document
+            .getElementById("fileCount")
+            .textContent =
+            data.indexed_files;
+
+
+        document
+            .getElementById("folderCount")
+            .textContent =
+            data.folders.length;
+
+
+        document
+            .getElementById("duplicateCount")
+            .textContent =
+            duplicateData.duplicate_groups;
+
+
+        document
+            .getElementById("wastedSpace")
+            .textContent =
+            formatBytes(
+                duplicateData.total_wasted_space
+            );
+
+
+        allDuplicateGroups =
+            duplicateData.groups || [];
+
+
+        applyFilters();
+
+
+        displayFolders(
+            data.folders
+        );
+
+
+        displayExtensions(
+            data.supported_extensions
+        );
+
+
+        document
+            .getElementById("status")
+            .textContent =
+            "Last updated: " +
+            new Date().toLocaleTimeString();
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Dashboard error:",
+            error
+        );
+
+
+        document
+            .getElementById("status")
+            .textContent =
+            "❌ " +
+            error.message;
+
+    }
+
+}
+
+
+// ======================================================
+// FILTERS
+// ======================================================
+
+function applyFilters() {
+
+    const search =
+        document
+            .getElementById("searchBox")
+            .value
+            .toLowerCase()
+            .trim();
+
+
+    const type =
+        document
+            .getElementById("typeFilter")
+            .value;
+
+
+    const sort =
+        document
+            .getElementById("sortFilter")
+            .value;
+
+
+    let groups =
+        [...allDuplicateGroups];
+
+
+    if (search) {
+
+        groups =
+            groups.filter(
+                group =>
+                    group.files.some(
+                        file => {
+
+                            const name =
+                                (
+                                    file.name ||
+                                    ""
+                                ).toLowerCase();
+
+
+                            const path =
+                                (
+                                    file.path ||
+                                    ""
+                                ).toLowerCase();
+
+
+                            return (
+                                name.includes(search) ||
+                                path.includes(search)
+                            );
+
+                        }
+                    )
+            );
+
+    }
+
+
+    if (type !== "all") {
+
+        groups =
+            groups.filter(
+                group =>
+                    group.files.some(
+                        file =>
+                            getExtension(
+                                file.name
+                            ) === type
+                    )
+            );
+
+    }
+
+
+    if (sort === "wasted") {
+
+        groups.sort(
+            (a, b) =>
+                b.wasted_space -
+                a.wasted_space
+        );
+
+    }
+
+    else if (sort === "count") {
+
+        groups.sort(
+            (a, b) =>
+                b.count -
+                a.count
+        );
+
+    }
+
+    else if (sort === "name") {
+
+        groups.sort(
+            (a, b) =>
+                getGroupName(a)
+                    .localeCompare(
+                        getGroupName(b)
+                    )
+        );
+
+    }
+
+
+    document
+        .getElementById("resultsInfo")
+        .textContent =
+        groups.length +
+        " duplicate group" +
+        (
+            groups.length === 1
+                ? ""
+                : "s"
+        ) +
+        " shown";
+
+
+    displayDuplicateGroups(
+        groups
+    );
+
+}
+
+
+// ======================================================
+// DISPLAY DUPLICATES
+// ======================================================
+
+function displayDuplicateGroups(
+    groups
+) {
+
+    const container =
+        document.getElementById(
+            "duplicateGroups"
+        );
+
+
+    container.innerHTML = "";
+
+
+    if (
+        !groups ||
+        groups.length === 0
+    ) {
+
+        container.innerHTML = `
+
+            <div class="no-duplicates">
+
+                🎉 No matching duplicate groups found.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    groups.forEach(
+        (
+            group,
+            groupIndex
+        ) => {
+
+            const groupElement =
+                document.createElement(
+                    "div"
+                );
+
+
+            groupElement.className =
+                "duplicate-group";
+
+
+            const recommendedIndex =
+                group.recommended_index;
+
+
+            const recommendedFile =
+                group.files[
+                    recommendedIndex
+                ];
+
+
+            let reasonsHtml = "";
+
+
+            if (
+                recommendedFile &&
+                recommendedFile.recommendation_reasons
+            ) {
+
+                reasonsHtml =
+                    recommendedFile
+                        .recommendation_reasons
+                        .map(
+                            reason => `
+
+                                <span class="reason">
+
+                                    ✓
+                                    ${escapeHtml(reason)}
+
+                                </span>
+
+                            `
+                        )
+                        .join("");
+
+            }
+
+
+            groupElement.innerHTML = `
+
+                <div class="duplicate-header">
+
+                    <div>
+
+                        <div class="duplicate-title">
+
+                            ♻️
+                            ${escapeHtml(
+                                getGroupName(group)
+                            )}
+
+                        </div>
+
+                        <div class="duplicate-info">
+
+                            ${group.count}
+                            identical copies
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="wasted">
+
+                        💾
+                        ${formatBytes(
+                            group.wasted_space
+                        )}
+                        wasted
+
+                    </div>
+
+                </div>
+
+
+                <div class="recommendation">
+
+                    <div class="recommendation-title">
+
+                        ⭐ RECOMMENDED TO KEEP
+
+                    </div>
+
+
+                    <div class="recommendation-file">
+
+                        ${
+                            recommendedFile
+                                ? escapeHtml(
+                                    recommendedFile.name
+                                )
+                                : ""
+                        }
+
+                    </div>
+
+
+                    <div class="recommendation-path">
+
+                        ${
+                            recommendedFile
+                                ? escapeHtml(
+                                    recommendedFile.path
+                                )
+                                : ""
+                        }
+
+                    </div>
+
+
+                    <div class="recommendation-reasons">
+
+                        ${reasonsHtml}
+
+                    </div>
+
+                </div>
+
+
+                <div id="files-${groupIndex}"></div>
+
+
+                <button
+                    class="recycle-selected-button"
+                    onclick="recycleSelectedDuplicates(
+                        ${groupIndex}
+                    )"
+                >
+
+                    ♻️ Recycle All Except Selected
+
+                </button>
+
+            `;
+
+
+            container.appendChild(
+                groupElement
+            );
+
+
+            const filesContainer =
+                document.getElementById(
+                    "files-" +
+                    groupIndex
+                );
+
+
+            group.files.forEach(
+                (
+                    file,
+                    fileIndex
+                ) => {
+
+                    const fileElement =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    fileElement.className =
+                        "duplicate-file";
+
+
+                    if (
+                        fileIndex ===
+                        recommendedIndex
+                    ) {
+
+                        fileElement.classList.add(
+                            "selected"
+                        );
+
+                    }
+
+
+                    const radioId =
+                        "keep-" +
+                        groupIndex +
+                        "-" +
+                        fileIndex;
+
+
+                    fileElement.innerHTML = `
+
+                        <input
+                            class="keep-radio"
+                            type="radio"
+                            name="keep-${groupIndex}"
+                            id="${radioId}"
+                            value="${fileIndex}"
+                            ${
+                                fileIndex ===
+                                recommendedIndex
+                                    ? "checked"
+                                    : ""
+                            }
+                        >
+
+
+                        <div class="file-details">
+
+                            <label
+                                class="file-name"
+                                for="${radioId}"
+                            >
+
+                                ${escapeHtml(
+                                    file.name
+                                )}
+
+                            </label>
+
+
+                            <div class="file-path">
+
+                                ${escapeHtml(
+                                    file.path
+                                )}
+
+                            </div>
+
+
+                            <div class="file-size">
+
+                                Size:
+                                ${formatBytes(
+                                    file.size
+                                )}
+
+                            </div>
+
+
+                            <div
+                                class="keep-label"
+                                id="label-${groupIndex}-${fileIndex}"
+                                style="${
+                                    fileIndex ===
+                                    recommendedIndex
+                                        ? ""
+                                        : "display:none;"
+                                }"
+                            >
+
+                                ✓ KEEP THIS COPY
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="file-actions">
+
+                            <button
+                                class="open-button"
+                                data-action="open"
+                            >
+
+                                📂 Open
+
+                            </button>
+
+
+                            <button
+                                class="reveal-button"
+                                data-action="reveal"
+                            >
+
+                                📁 Folder
+
+                            </button>
+
+
+                            <button
+                                class="recycle-button"
+                                data-action="recycle"
+                            >
+
+                                ♻️ Recycle
+
+                            </button>
+
+                        </div>
+
+                    `;
+
+
+                    filesContainer.appendChild(
+                        fileElement
+                    );
+
+
+                    const radio =
+                        document.getElementById(
+                            radioId
+                        );
+
+
+                    radio.addEventListener(
+                        "change",
+                        () => {
+
+                            updateSelectedFile(
+                                groupIndex
+                            );
+
+                        }
+                    );
+
+
+                    fileElement
+                        .querySelector(
+                            '[data-action="open"]'
+                        )
+                        .addEventListener(
+                            "click",
+                            () => {
+
+                                openFile(
+                                    file.path
+                                );
+
+                            }
+                        );
+
+
+                    fileElement
+                        .querySelector(
+                            '[data-action="reveal"]'
+                        )
+                        .addEventListener(
+                            "click",
+                            () => {
+
+                                revealFile(
+                                    file.path
+                                );
+
+                            }
+                        );
+
+
+                    fileElement
+                        .querySelector(
+                            '[data-action="recycle"]'
+                        )
+                        .addEventListener(
+                            "click",
+                            () => {
+
+                                recycleSingleFile(
+                                    file.path
+                                );
+
+                            }
+                        );
+
+                }
+            );
+
+        }
+    );
+
+}
+
+
+// ======================================================
+// GET GROUP NAME
+// ======================================================
+
+function getGroupName(group) {
+
+    if (
+        !group ||
+        !group.files ||
+        group.files.length === 0
+    ) {
+
+        return "Duplicate Group";
+
+    }
+
+
+    return group.files[0].name ||
+        "Duplicate Group";
+
+}
+
+
+// ======================================================
+// GET EXTENSION
+// ======================================================
+
+function getExtension(fileName) {
+
+    if (!fileName) {
+
+        return "";
+
+    }
+
+
+    const index =
+        fileName.lastIndexOf(".");
+
+
+    if (index === -1) {
+
+        return "";
+
+    }
+
+
+    return fileName
+        .substring(index)
+        .toLowerCase();
+
+}
+
+
+// ======================================================
+// UPDATE SELECTED FILE
+// ======================================================
+
+function updateSelectedFile(
+    groupIndex
+) {
+
+    const radios =
+        document.querySelectorAll(
+            `input[name="keep-${groupIndex}"]`
+        );
+
+
+    radios.forEach(
+        (
+            radio,
+            index
+        ) => {
+
+            const label =
+                document.getElementById(
+                    "label-" +
+                    groupIndex +
+                    "-" +
+                    index
+                );
+
+
+            const fileElement =
+                radio.closest(
+                    ".duplicate-file"
+                );
+
+
+            if (radio.checked) {
+
+                label.style.display =
+                    "inline-block";
+
+                fileElement.classList.add(
+                    "selected"
+                );
+
+            }
+
+            else {
+
+                label.style.display =
+                    "none";
+
+                fileElement.classList.remove(
+                    "selected"
+                );
+
+            }
+
+        }
+    );
+
+}
+
+
+// ======================================================
+// RECYCLE SINGLE FILE
+// ======================================================
+
+async function recycleSingleFile(
+    filePath
+) {
+
+    const confirmed =
+        confirm(
+
+            "Move this file to the Windows Recycle Bin?\n\n" +
+            filePath +
+            "\n\n" +
+            "You can restore it later from the Recycle Bin."
+
+        );
+
+
+    if (!confirmed) {
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/delete",
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+                    body:
+                        JSON.stringify({
+                            file: filePath
+                        })
+
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            alert(
+                result.error ||
+                "Could not move the file to the Recycle Bin."
+            );
+
+            return;
+
+        }
+
+
+        alert(
+            "♻️ File moved to the Windows Recycle Bin."
+        );
+
+
+        await loadDashboard();
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Could not connect to Duplicate Guard."
+        );
+
+    }
+
+}
+
+
+// ======================================================
+// RECYCLE ALL EXCEPT SELECTED
+// ======================================================
+
+async function recycleSelectedDuplicates(
+    groupIndex
+) {
+
+    const group =
+        getCurrentlyDisplayedGroup(
+            groupIndex
+        );
+
+
+    if (!group) {
+
+        alert(
+            "Duplicate group not found."
+        );
+
+        return;
+
+    }
+
+
+    const selectedRadio =
+        document.querySelector(
+            `input[name="keep-${groupIndex}"]:checked`
+        );
+
+
+    if (!selectedRadio) {
+
+        alert(
+            "Please select the file you want to KEEP."
+        );
+
+        return;
+
+    }
+
+
+    const keepIndex =
+        Number(
+            selectedRadio.value
+        );
+
+
+    const keepFile =
+        group.files[
+            keepIndex
+        ];
+
+
+    const filesToRecycle =
+        group.files.filter(
+            (
+                file,
+                index
+            ) => index !== keepIndex
+        );
+
+
+    const confirmed =
+        confirm(
+
+            "KEEP THIS FILE:\n\n" +
+
+            keepFile.path +
+
+            "\n\n" +
+
+            "Move these " +
+            filesToRecycle.length +
+            " duplicate copies to the Windows Recycle Bin?\n\n" +
+
+            filesToRecycle
+                .map(
+                    file =>
+                        file.path
+                )
+                .join("\n") +
+
+            "\n\n" +
+
+            "They can be restored later."
+
+        );
+
+
+    if (!confirmed) {
+
+        return;
+
+    }
+
+
+    let failed = 0;
+
+
+    for (
+        const file of filesToRecycle
+    ) {
+
+        try {
+
+            const response =
+                await fetch(
+                    "/delete",
+                    {
+
+                        method: "POST",
+
+                        headers: {
+
+                            "Content-Type":
+                                "application/json"
+
+                        },
+
+                        body:
+                            JSON.stringify({
+                                file: file.path
+                            })
+
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                failed++;
+
+            }
+
+        }
+
+        catch (error) {
+
+            console.error(error);
+
+            failed++;
+
+        }
+
+    }
+
+
+    if (failed > 0) {
+
+        alert(
+            "Some files could not be moved to the Recycle Bin."
+        );
+
+    }
+
+    else {
+
+        alert(
+            "♻️ Duplicate copies moved to the Windows Recycle Bin."
+        );
+
+    }
+
+
+    await loadDashboard();
+
+}
+
+
+// ======================================================
+// GET CURRENT DISPLAYED GROUP
+// ======================================================
+
+function getCurrentlyDisplayedGroup(
+    displayedIndex
+) {
+
+    const search =
+        document
+            .getElementById("searchBox")
+            .value
+            .toLowerCase()
+            .trim();
+
+
+    const type =
+        document
+            .getElementById("typeFilter")
+            .value;
+
+
+    const sort =
+        document
+            .getElementById("sortFilter")
+            .value;
+
+
+    let groups =
+        [...allDuplicateGroups];
+
+
+    if (search) {
+
+        groups =
+            groups.filter(
+                group =>
+                    group.files.some(
+                        file => {
+
+                            const name =
+                                (
+                                    file.name ||
+                                    ""
+                                ).toLowerCase();
+
+
+                            const path =
+                                (
+                                    file.path ||
+                                    ""
+                                ).toLowerCase();
+
+
+                            return (
+                                name.includes(search) ||
+                                path.includes(search)
+                            );
+
+                        }
+                    )
+            );
+
+    }
+
+
+    if (type !== "all") {
+
+        groups =
+            groups.filter(
+                group =>
+                    group.files.some(
+                        file =>
+                            getExtension(
+                                file.name
+                            ) === type
+                    )
+            );
+
+    }
+
+
+    if (sort === "wasted") {
+
+        groups.sort(
+            (a, b) =>
+                b.wasted_space -
+                a.wasted_space
+        );
+
+    }
+
+    else if (sort === "count") {
+
+        groups.sort(
+            (a, b) =>
+                b.count -
+                a.count
+        );
+
+    }
+
+    else if (sort === "name") {
+
+        groups.sort(
+            (a, b) =>
+                getGroupName(a)
+                    .localeCompare(
+                        getGroupName(b)
+                    )
+        );
+
+    }
+
+
+    return groups[
+        displayedIndex
+    ];
+
+}
+
+
+// ======================================================
+// OPEN FILE
+// ======================================================
+
+async function openFile(filePath) {
+
+    if (!filePath) {
+
+        alert(
+            "File path is unavailable."
+        );
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/open",
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify({
+                            file: filePath
+                        })
+
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            alert(
+                result.error ||
+                "Could not open file."
+            );
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Could not connect to Duplicate Guard."
+        );
+
+    }
+
+}
+
+
+// ======================================================
+// REVEAL FILE
+// ======================================================
+
+async function revealFile(filePath) {
+
+    if (!filePath) {
+
+        alert(
+            "File path is unavailable."
+        );
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/reveal",
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify({
+                            file: filePath
+                        })
+
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            alert(
+                result.error ||
+                "Could not show file location."
+            );
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Could not connect to Duplicate Guard."
+        );
+
+    }
+
+}
+
+
+// ======================================================
+// DISPLAY FOLDERS
+// ======================================================
+
+function displayFolders(folders) {
+
+    const container =
+        document.getElementById(
+            "folders"
+        );
+
+
+    container.innerHTML = "";
+
+
+    if (
+        !folders ||
+        folders.length === 0
+    ) {
+
+        container.innerHTML = `
+
+            <div class="no-duplicates">
+                No folders monitored.
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    folders.forEach(
+        folder => {
+
+            const div =
+                document.createElement(
+                    "div"
+                );
+
+
+            div.className =
+                "folder";
+
+
+            div.innerHTML = `
+
+                <div class="folder-path">
+
+                    📁
+                    ${escapeHtml(
+                        folder.path
+                    )}
+
+                </div>
+
+
+                <div class="folder-actions">
+
+                    <button
+                        class="remove"
+                        data-folder-id="${folder.id}"
+                    >
+
+                        Remove
+
+                    </button>
+
+                </div>
+
+            `;
+
+
+            container.appendChild(
+                div
+            );
+
+
+            div
+                .querySelector(".remove")
+                .addEventListener(
+                    "click",
+                    () => {
+
+                        removeFolder(
+                            folder.id
+                        );
+
+                    }
+                );
+
+        }
+    );
+
+}
+
+
+// ======================================================
+// DISPLAY EXTENSIONS
+// ======================================================
+
+function displayExtensions(
+    extensions
+) {
+
+    const container =
+        document.getElementById(
+            "extensions"
+        );
+
+
+    container.innerHTML = "";
+
+
+    if (
+        !extensions ||
+        extensions.length === 0
+    ) {
+
+        container.textContent =
+            "None";
+
+        return;
+
+    }
+
+
+    extensions.forEach(
+        extension => {
+
+            const span =
+                document.createElement(
+                    "span"
+                );
+
+
+            span.className =
+                "extension";
+
+
+            span.textContent =
+                extension;
+
+
+            container.appendChild(
+                span
+            );
+
+        }
+    );
+
+}
+
+
+// ======================================================
+// ADD FOLDER
+// ======================================================
+
+async function addFolder() {
+
+    const path =
+        prompt(
+            "Enter the full folder path:"
+        );
+
+
+    if (!path) {
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/folders/add",
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify({
+                            path: path
+                        })
+
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            alert(
+                result.error ||
+                "Could not add folder."
+            );
+
+            return;
+
+        }
+
+
+        await loadDashboard();
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Could not connect to Duplicate Guard."
+        );
+
+    }
+
+}
+
+
+// ======================================================
+// REMOVE FOLDER
+// ======================================================
+
+async function removeFolder(id) {
+
+    const confirmed =
+        confirm(
+            "Stop monitoring this folder?"
+        );
+
+
+    if (!confirmed) {
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/folders/remove",
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify({
+                            id: id
+                        })
+
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            alert(
+                result.error ||
+                "Could not remove folder."
+            );
+
+            return;
+
+        }
+
+
+        await loadDashboard();
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Could not connect to Duplicate Guard."
+        );
+
+    }
+
+}
+
+
+// ======================================================
+// FORMAT BYTES
+// ======================================================
+
+function formatBytes(bytes) {
+
+    if (
+        bytes === null ||
+        bytes === undefined ||
+        bytes <= 0
+    ) {
+
+        return "0 B";
+
+    }
+
+
+    const units = [
+        "B",
+        "KB",
+        "MB",
+        "GB",
+        "TB"
+    ];
+
+
+    const index =
+        Math.floor(
+            Math.log(bytes) /
+            Math.log(1024)
+        );
+
+
+    return (
+        bytes /
+        Math.pow(
+            1024,
+            index
+        )
+    ).toFixed(2)
+    + " "
+    + units[index];
+
+}
+
+
+// ======================================================
+// ESCAPE HTML
+// ======================================================
+
+function escapeHtml(text) {
+
+    const div =
+        document.createElement(
+            "div"
+        );
+
+
+    div.textContent =
+        text || "";
+
+
+    return div.innerHTML;
+
+}
+
+
+// ======================================================
+// START
+// ======================================================
+
+loadDashboard();
+
+</script>
+
+
+</body>
+
+</html>

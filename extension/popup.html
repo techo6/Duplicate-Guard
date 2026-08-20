@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Duplicate Guard</title>
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        body {
+
+            margin: 0;
+
+            width: 380px;
+
+            min-height: 500px;
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            background: #f4f6f8;
+
+            color: #222;
+
+        }
+
+
+        .container {
+
+            padding: 18px;
+
+        }
+
+
+        /* =========================================
+           HEADER
+        ========================================= */
+
+        .header {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            margin-bottom: 16px;
+
+        }
+
+
+        .icon {
+
+            font-size: 32px;
+
+        }
+
+
+        .title {
+
+            font-size: 21px;
+
+            font-weight: bold;
+
+        }
+
+
+        .subtitle {
+
+            color: #777;
+
+            font-size: 12px;
+
+            margin-top: 3px;
+
+        }
+
+
+        /* =========================================
+           STATUS
+        ========================================= */
+
+        .status {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            background: #e8f5e9;
+
+            color: #287a31;
+
+            padding: 9px 11px;
+
+            border-radius: 8px;
+
+            font-size: 13px;
+
+            margin-bottom: 12px;
+
+        }
+
+
+        .status-dot {
+
+            width: 9px;
+
+            height: 9px;
+
+            border-radius: 50%;
+
+            background: #2e7d32;
+
+        }
+
+
+        .status.offline {
+
+            background: #ffebee;
+
+            color: #c62828;
+
+        }
+
+
+        .status.offline .status-dot {
+
+            background: #c62828;
+
+        }
+
+
+        /* =========================================
+           STATISTICS
+        ========================================= */
+
+        .stats {
+
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            gap: 8px;
+
+        }
+
+
+        .stat {
+
+            background: white;
+
+            border-radius: 9px;
+
+            padding: 12px;
+
+            box-shadow:
+                0 2px 7px
+                rgba(0, 0, 0, 0.06);
+
+        }
+
+
+        .stat.full {
+
+            grid-column:
+                1 / -1;
+
+        }
+
+
+        .stat-label {
+
+            color: #777;
+
+            font-size: 11px;
+
+        }
+
+
+        .stat-value {
+
+            font-size: 22px;
+
+            font-weight: bold;
+
+            margin-top: 5px;
+
+        }
+
+
+        /* =========================================
+           BUTTONS
+        ========================================= */
+
+        .buttons {
+
+            margin-top: 13px;
+
+            display: flex;
+
+            gap: 8px;
+
+        }
+
+
+        button {
+
+            border: none;
+
+            border-radius: 7px;
+
+            padding: 9px;
+
+            font-size: 12px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+        }
+
+
+        button:hover {
+
+            opacity: 0.88;
+
+        }
+
+
+        .dashboard-button {
+
+            flex: 1;
+
+            background: #222;
+
+            color: white;
+
+        }
+
+
+        .refresh-button {
+
+            flex: 1;
+
+            background: white;
+
+            color: #222;
+
+            border:
+                1px solid #ddd;
+
+        }
+
+
+        /* =========================================
+           RECENT DUPLICATE
+        ========================================= */
+
+        .recent {
+
+            margin-top: 14px;
+
+            background: #fff8e1;
+
+            border:
+                1px solid #ffe082;
+
+            border-radius: 9px;
+
+            padding: 12px;
+
+        }
+
+
+        .recent-title {
+
+            font-size: 12px;
+
+            font-weight: bold;
+
+            color: #8a6500;
+
+            margin-bottom: 8px;
+
+        }
+
+
+        .recent-name {
+
+            font-size: 13px;
+
+            font-weight: bold;
+
+            word-break: break-word;
+
+        }
+
+
+        .recent-label {
+
+            font-size: 10px;
+
+            color: #777;
+
+            margin-top: 8px;
+
+        }
+
+
+        .recent-path {
+
+            font-size: 10px;
+
+            color: #555;
+
+            word-break: break-all;
+
+            margin-top: 3px;
+
+            margin-bottom: 9px;
+
+        }
+
+
+        .recent-actions {
+
+            display: flex;
+
+            gap: 7px;
+
+        }
+
+
+        .recent-actions button {
+
+            flex: 1;
+
+        }
+
+
+        .open-existing {
+
+            background: #222;
+
+            color: white;
+
+        }
+
+
+        .keep-download {
+
+            background: #e8f5e9;
+
+            color: #287a31;
+
+            border:
+                1px solid #c8e6c9;
+
+        }
+        .reveal-existing {
+
+    background: #f1f1f1;
+
+    color: #333;
+
+    border:
+        1px solid #ddd;
+
+}
+
+
+        /* =========================================
+           HISTORY
+        ========================================= */
+
+        .history {
+
+            margin-top: 14px;
+
+            background: white;
+
+            border-radius: 9px;
+
+            padding: 12px;
+
+        }
+
+
+        .history-title {
+
+            font-size: 13px;
+
+            font-weight: bold;
+
+            margin-bottom: 8px;
+
+        }
+
+
+        .history-item {
+
+            border-top:
+                1px solid #eee;
+
+            padding:
+                9px 0;
+
+        }
+
+
+        .history-item:first-child {
+
+            border-top: none;
+
+        }
+
+
+        .history-top {
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items:
+                center;
+
+            gap: 8px;
+
+        }
+
+
+        .history-type {
+
+            font-size: 10px;
+
+            font-weight: bold;
+
+        }
+
+
+        .history-type.duplicate {
+
+            color: #c62828;
+
+        }
+
+
+        .history-type.similar {
+
+            color: #8a6500;
+
+        }
+
+
+        .history-type.new {
+
+            color: #287a31;
+
+        }
+
+
+        .history-time {
+
+            font-size: 9px;
+
+            color: #999;
+
+            white-space: nowrap;
+
+        }
+
+
+        .history-file {
+
+            font-size: 12px;
+
+            font-weight: 600;
+
+            margin-top: 4px;
+
+            word-break: break-word;
+
+        }
+
+
+        .history-existing {
+
+            font-size: 10px;
+
+            color: #777;
+
+            margin-top: 3px;
+
+            word-break: break-all;
+
+        }
+
+
+        .history-open {
+
+            margin-top: 6px;
+
+            background: #f1f1f1;
+
+            color: #333;
+
+            padding:
+                5px 8px;
+
+            font-size: 10px;
+
+        }
+
+
+        .clear-history {
+
+            width: 100%;
+
+            margin-top: 8px;
+
+            background: #f1f1f1;
+
+            color: #666;
+
+        }
+
+
+        /* =========================================
+           FILE TYPES
+        ========================================= */
+
+        .types {
+
+            margin-top: 14px;
+
+            background: white;
+
+            border-radius: 9px;
+
+            padding: 12px;
+
+        }
+
+
+        .types-title {
+
+            font-size: 12px;
+
+            font-weight: bold;
+
+            margin-bottom: 8px;
+
+        }
+
+
+        .extensions {
+
+            display: flex;
+
+            flex-wrap: wrap;
+
+            gap: 4px;
+
+        }
+
+
+        .extension {
+
+            background: #eee;
+
+            border-radius: 4px;
+
+            padding:
+                4px 6px;
+
+            font-size: 9px;
+
+            color: #555;
+
+        }
+
+
+        /* =========================================
+           SETTINGS
+        ========================================= */
+
+        .settings {
+
+            margin-top: 14px;
+
+            background: white;
+
+            border-radius: 9px;
+
+            padding: 14px;
+
+            box-shadow:
+                0 2px 7px
+                rgba(0, 0, 0, 0.06);
+
+        }
+
+
+        .settings-title {
+
+            font-size: 16px;
+
+            font-weight: bold;
+
+            margin-bottom: 14px;
+
+        }
+
+
+        .settings-section {
+
+            border-top:
+                1px solid #eee;
+
+            padding:
+                12px 0;
+
+        }
+
+
+        .settings-section-title {
+
+            font-size: 12px;
+
+            font-weight: bold;
+
+            margin-bottom: 9px;
+
+        }
+
+
+        .setting-row {
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items: center;
+
+            padding: 7px 0;
+
+            font-size: 11px;
+
+            color: #555;
+
+        }
+
+
+        .setting-row input {
+
+            width: 16px;
+
+            height: 16px;
+
+            cursor: pointer;
+
+        }
+
+
+        .duration-row {
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items: center;
+
+            padding: 7px 0;
+
+            font-size: 11px;
+
+            color: #555;
+
+        }
+
+
+        .duration-row input {
+
+            width: 55px;
+
+            padding: 5px;
+
+            border:
+                1px solid #ddd;
+
+            border-radius: 5px;
+
+            text-align: center;
+
+        }
+
+
+        .settings-actions {
+
+            display: flex;
+
+            gap: 7px;
+
+            margin-top: 10px;
+
+        }
+
+
+        .settings-actions button {
+
+            flex: 1;
+
+        }
+
+
+        .save-settings {
+
+            background: #222;
+
+            color: white;
+
+        }
+
+
+        .reset-settings {
+
+            background: #f1f1f1;
+
+            color: #555;
+
+            border:
+                1px solid #ddd;
+
+        }
+
+
+        .settings-message {
+
+            text-align: center;
+
+            font-size: 10px;
+
+            color: #287a31;
+
+            margin-top: 8px;
+
+            min-height: 12px;
+
+        }
+
+
+        .settings-button {
+
+            flex: 1;
+
+            background: #eeeeee;
+
+            color: #222;
+
+            border:
+                1px solid #ddd;
+
+        }
+
+
+        /* =========================================
+           FOOTER
+        ========================================= */
+
+        .footer {
+
+            text-align: center;
+
+            color: #999;
+
+            font-size: 9px;
+
+            margin-top: 12px;
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <div class="icon">
+            🛡️
+        </div>
+
+
+        <div>
+
+            <div class="title">
+                Duplicate Guard
+            </div>
+
+
+            <div class="subtitle">
+                Protecting your downloads
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- STATUS -->
+
+    <div
+        class="status"
+        id="status"
+    >
+
+        <div class="status-dot"></div>
+
+        <span id="statusText">
+            Connecting...
+        </span>
+
+    </div>
+
+
+
+    <!-- STATISTICS -->
+
+    <div class="stats">
+
+
+        <div class="stat">
+
+            <div class="stat-label">
+                Indexed Files
+            </div>
+
+            <div
+                class="stat-value"
+                id="fileCount"
+            >
+                -
+            </div>
+
+        </div>
+
+
+        <div class="stat">
+
+            <div class="stat-label">
+                Duplicate Groups
+            </div>
+
+            <div
+                class="stat-value"
+                id="duplicateCount"
+            >
+                -
+            </div>
+
+        </div>
+
+
+        <div class="stat full">
+
+            <div class="stat-label">
+                Wasted Storage
+            </div>
+
+            <div
+                class="stat-value"
+                id="wastedSpace"
+            >
+                -
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- BUTTONS -->
+
+    <div class="buttons">
+
+        <button
+            class="dashboard-button"
+            id="dashboardButton"
+        >
+            📊 Dashboard
+        </button>
+
+
+        <button
+            class="refresh-button"
+            id="refreshButton"
+        >
+            🔄 Refresh
+        </button>
+
+
+        <button
+            class="settings-button"
+            id="settingsButton"
+        >
+            ⚙️ Settings
+        </button>
+
+    </div>
+
+
+
+    <!-- RECENT DUPLICATE -->
+
+    <div
+        class="recent"
+        id="recentDuplicate"
+        style="display: none;"
+    >
+
+        <div class="recent-title">
+            ⚠️ Last Duplicate Detected
+        </div>
+
+
+        <div
+            class="recent-name"
+            id="recentName"
+        >
+        </div>
+
+
+        <div class="recent-label">
+            Existing copy:
+        </div>
+
+
+        <div
+            class="recent-path"
+            id="recentPath"
+        >
+        </div>
+
+
+        <div class="recent-actions">
+
+    <button
+        class="open-existing"
+        id="openExisting"
+    >
+        📂 Open Existing
+    </button>
+
+    <button
+        class="reveal-existing"
+        id="revealExisting"
+    >
+        📁 Show Folder
+    </button>
+
+    <button
+        class="keep-download"
+        id="keepDownload"
+    >
+        ⬇️ Keep
+    </button>
+
+</div>
+
+    </div>
+
+
+
+    <!-- DOWNLOAD HISTORY -->
+
+    <div
+        class="history"
+        id="downloadHistory"
+    >
+
+        <div class="history-title">
+            🕘 Recent Activity
+        </div>
+
+
+        <div id="historyList">
+            Loading...
+        </div>
+
+
+        <button
+            class="clear-history"
+            id="clearHistory"
+        >
+            Clear History
+        </button>
+
+    </div>
+
+
+
+    <!-- FILE TYPES -->
+
+    <div class="types">
+
+        <div class="types-title">
+            📄 Protected File Types
+        </div>
+
+
+        <div
+            class="extensions"
+            id="extensions"
+        >
+            Loading...
+        </div>
+
+    </div>
+
+
+
+    <!-- SETTINGS -->
+
+    <div
+        class="settings"
+        id="settingsPanel"
+        style="display: none;"
+    >
+
+        <div class="settings-title">
+            ⚙️ Settings
+        </div>
+
+
+        <div class="settings-section">
+
+            <div class="settings-section-title">
+                🔔 Notifications
+            </div>
+
+
+            <label class="setting-row">
+
+                <span>
+                    Duplicate notifications
+                </span>
+
+                <input
+                    type="checkbox"
+                    id="duplicateNotifications"
+                >
+
+            </label>
+
+
+            <label class="setting-row">
+
+                <span>
+                    New-file notifications
+                </span>
+
+                <input
+                    type="checkbox"
+                    id="newFileNotifications"
+                >
+
+            </label>
+
+        </div>
+
+
+        <div class="settings-section">
+
+            <div class="settings-section-title">
+                🔍 Detection
+            </div>
+
+
+            <label class="setting-row">
+
+                <span>
+                    Filename pre-check
+                </span>
+
+                <input
+                    type="checkbox"
+                    id="filenamePrecheck"
+                >
+
+            </label>
+
+
+            <label class="setting-row">
+
+                <span>
+                    SHA-256 verification
+                </span>
+
+                <input
+                    type="checkbox"
+                    id="shaVerification"
+                >
+
+            </label>
+
+        </div>
+
+
+        <div class="settings-section">
+
+            <div class="settings-section-title">
+                ⏱️ Notification Duration
+            </div>
+
+
+            <div class="duration-row">
+
+                <span>
+                    Duplicate
+                </span>
+
+                <div>
+
+                    <input
+                        type="number"
+                        id="duplicateDuration"
+                        min="1"
+                        max="60"
+                        value="10"
+                    >
+
+                    <span>
+                        sec
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="duration-row">
+
+                <span>
+                    New file
+                </span>
+
+                <div>
+
+                    <input
+                        type="number"
+                        id="newFileDuration"
+                        min="1"
+                        max="60"
+                        value="5"
+                    >
+
+                    <span>
+                        sec
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="settings-actions">
+
+            <button
+                class="save-settings"
+                id="saveSettings"
+            >
+                💾 Save Settings
+            </button>
+
+
+            <button
+                class="reset-settings"
+                id="resetSettings"
+            >
+                ↩️ Reset Defaults
+            </button>
+
+        </div>
+
+
+        <div
+            class="settings-message"
+            id="settingsMessage"
+        ></div>
+
+    </div>
+
+
+    <div class="footer">
+        Duplicate Guard • Local protection
+    </div>
+
+
+</div>
+
+
+
+<script src="popup.js"></script>
+
+
+</body>
+
+</html>

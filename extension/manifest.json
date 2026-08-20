@@ -1,0 +1,28 @@
+{
+    "manifest_version": 3,
+
+    "name": "PDF Duplicate Guard",
+
+    "version": "1.1",
+
+    "description": "Detects duplicate downloads and protects your files from duplicate copies.",
+
+    "permissions": [
+        "downloads",
+        "notifications",
+        "storage"
+    ],
+
+    "host_permissions": [
+        "http://127.0.0.1:5000/*"
+    ],
+
+    "background": {
+        "service_worker": "background.js"
+    },
+
+    "action": {
+        "default_title": "Duplicate Guard",
+        "default_popup": "popup.html"
+    }
+}
