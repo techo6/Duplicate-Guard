@@ -52,9 +52,8 @@ async function getSettings() {
 
     catch (error) {
 
-        console.error(
-            "Could not load settings:",
-            error
+        console.warn(
+            "Could not load settings. Using defaults."
         );
 
 
@@ -66,6 +65,58 @@ async function getSettings() {
 
 }
 
+
+// ======================================================
+// SAFE SERVER REQUEST
+// ======================================================
+
+async function serverRequest(
+    endpoint,
+    options = {}
+) {
+
+    try {
+
+        const response =
+            await fetch(
+                SERVER + endpoint,
+                options
+            );
+
+
+        if (!response.ok) {
+
+            console.warn(
+                "Duplicate Guard server returned:",
+                response.status
+            );
+
+            return null;
+
+        }
+
+
+        return await response.json();
+
+    }
+
+    catch (error) {
+
+        console.warn(
+            "Duplicate Guard server is unavailable."
+        );
+
+
+        return null;
+
+    }
+
+}
+
+
+// ======================================================
+// SAFE DURATION
+// ======================================================
 
 function clampDuration(
     value,
@@ -237,9 +288,8 @@ async function saveActivity(
 
     catch (error) {
 
-        console.error(
-            "Could not save download history:",
-            error
+        console.warn(
+            "Could not save download history."
         );
 
     }
@@ -303,87 +353,64 @@ async function checkDownloadFilename(
         );
 
 
-    try {
+    const result =
+        await serverRequest(
 
-        const response =
-            await fetch(
+            "/check-name?filename=" +
+            encodeURIComponent(
+                fileName
+            )
 
-                SERVER +
-                "/check-name?filename=" +
-                encodeURIComponent(
-                    fileName
-                )
-
-            );
-
-
-        if (!response.ok) {
-
-            console.log(
-                "Filename check failed:",
-                response.status
-            );
-
-            return;
-
-        }
-
-
-        const result =
-            await response.json();
-
-
-        console.log(
-            "Early filename check:",
-            result
         );
 
 
-        if (
-            result.duplicate
-        ) {
+    if (!result) {
 
-            await chrome.storage.local.set({
-
-                earlyDuplicate: {
-
-                    downloadId:
-                        download.id,
-
-                    newFile:
-                        filePath,
-
-                    existingFile:
-                        result.existing_file ||
-                        (
-                            result.duplicates &&
-                            result.duplicates.length > 0
-                                ? result.duplicates[0].path
-                                : null
-                        ),
-
-                    detectedAt:
-                        Date.now()
-
-                }
-
-            });
-
-
-            console.log(
-                "Possible duplicate:",
-                result.existing_file
-            );
-
-        }
+        return;
 
     }
 
-    catch (error) {
 
-        console.error(
-            "Early duplicate check failed:",
-            error
+    console.log(
+        "Early filename check:",
+        result
+    );
+
+
+    if (
+        result.duplicate
+    ) {
+
+        await chrome.storage.local.set({
+
+            earlyDuplicate: {
+
+                downloadId:
+                    download.id,
+
+                newFile:
+                    filePath,
+
+                existingFile:
+                    result.existing_file ||
+                    (
+                        result.duplicates &&
+                        result.duplicates.length > 0
+                            ? result.duplicates[0].path
+                            : null
+                    ),
+
+                detectedAt:
+                    Date.now()
+
+            }
+
+        });
+
+
+        console.log(
+            "Possible duplicate:",
+            result.existing_file
         );
 
     }
@@ -514,14 +541,17 @@ chrome.downloads.onChanged.addListener(
             let result;
 
 
+            // ------------------------------------------------
+            // SHA-256 ENABLED
+            // ------------------------------------------------
+
             if (
                 settings.shaVerification
             ) {
 
-                const response =
-                    await fetch(
+                result =
+                    await serverRequest(
 
-                        SERVER +
                         "/check?file=" +
                         encodeURIComponent(
                             filePath
@@ -530,25 +560,31 @@ chrome.downloads.onChanged.addListener(
                     );
 
 
-                if (!response.ok) {
+                // Server offline
+                if (!result) {
 
-                    throw new Error(
-                        "Server returned " +
-                        response.status
+                    console.warn(
+                        "Duplicate check skipped because server is offline."
                     );
+
+
+                    await chrome.storage.local.remove(
+                        ["earlyDuplicate"]
+                    );
+
+
+                    return;
 
                 }
 
-
-                result =
-                    await response.json();
-
             }
 
-            else {
 
-                // SHA verification disabled.
-                // Use filename result only.
+            // ------------------------------------------------
+            // SHA-256 DISABLED
+            // ------------------------------------------------
+
+            else {
 
                 result = {
 
@@ -715,8 +751,7 @@ chrome.downloads.onChanged.addListener(
                     const duration =
                         clampDuration(
 
-                            settings
-                                .duplicateDuration,
+                            settings.duplicateDuration,
 
                             10
 
@@ -821,8 +856,7 @@ chrome.downloads.onChanged.addListener(
                         const duration =
                             clampDuration(
 
-                                settings
-                                    .newFileDuration,
+                                settings.newFileDuration,
 
                                 5
 
@@ -903,8 +937,7 @@ chrome.downloads.onChanged.addListener(
                         const duration =
                             clampDuration(
 
-                                settings
-                                    .newFileDuration,
+                                settings.newFileDuration,
 
                                 5
 
@@ -940,9 +973,13 @@ chrome.downloads.onChanged.addListener(
 
         catch (error) {
 
-            console.error(
-                "Could not contact Duplicate Guard:",
-                error
+            console.warn(
+                "Duplicate Guard could not process the download."
+            );
+
+
+            await chrome.storage.local.remove(
+                ["earlyDuplicate"]
             );
 
         }
@@ -1039,9 +1076,8 @@ chrome.notifications.onButtonClicked.addListener(
 
             catch (error) {
 
-                console.error(
-                    "Could not open existing file:",
-                    error
+                console.warn(
+                    "Could not open existing file."
                 );
 
             }
@@ -1112,9 +1148,8 @@ chrome.notifications.onButtonClicked.addListener(
 
             catch (error) {
 
-                console.error(
-                    "Could not show existing file location:",
-                    error
+                console.warn(
+                    "Could not show existing file location."
                 );
 
             }
