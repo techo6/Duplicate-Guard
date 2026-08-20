@@ -539,6 +539,146 @@
     color: #777;
 }
 
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .settings-card {
+            border: 1px solid #e3e6e9;
+            border-radius: 11px;
+            padding: 15px;
+            background: #fafbfc;
+        }
+
+        .settings-card h3 {
+            margin: 0 0 5px;
+            font-size: 13px;
+            color: #303438;
+        }
+
+        .settings-description {
+            margin: 0 0 13px;
+            color: #7a8086;
+            font-size: 11px;
+            line-height: 1.45;
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 10px 0;
+            border-top: 1px solid #eceeef;
+        }
+
+        .setting-row:first-child {
+            border-top: none;
+            padding-top: 0;
+        }
+
+        .setting-label {
+            min-width: 0;
+        }
+
+        .setting-label strong {
+            display: block;
+            font-size: 12px;
+            color: #34383c;
+        }
+
+        .setting-label span {
+            display: block;
+            margin-top: 3px;
+            color: #858b90;
+            font-size: 10px;
+            line-height: 1.35;
+        }
+
+        .setting-toggle {
+            width: 42px;
+            height: 23px;
+            appearance: none;
+            border: 1px solid #cfd4d8;
+            border-radius: 999px;
+            background: #dfe3e6;
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0;
+            transition: background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .setting-toggle::after {
+            content: "";
+            position: absolute;
+            width: 17px;
+            height: 17px;
+            top: 2px;
+            left: 2px;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+            transition: transform 0.18s ease;
+        }
+
+        .setting-toggle:checked {
+            background: #555b61;
+            border-color: #555b61;
+        }
+
+        .setting-toggle:checked::after {
+            transform: translateX(19px);
+        }
+
+        .setting-number {
+            width: 86px;
+            padding: 8px 9px;
+            border: 1px solid #dfe2e5;
+            border-radius: 8px;
+            background: white;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .settings-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .settings-save {
+            background: #22272b;
+            color: white;
+        }
+
+        .settings-reset {
+            background: #f1f3f4;
+            color: #454a4f;
+            border-color: #dfe2e5;
+        }
+
+        .settings-status {
+            color: #777f85;
+            font-size: 11px;
+            min-height: 16px;
+        }
+
+        .settings-warning {
+            margin-top: 11px;
+            padding: 10px 12px;
+            border: 1px dashed #d7dadd;
+            border-radius: 8px;
+            background: #f7f8f9;
+            color: #73797e;
+            font-size: 10px;
+            line-height: 1.45;
+        }
+
         .history-toolbar {
             display: grid;
             grid-template-columns: minmax(250px, 1fr) 180px 180px;
@@ -715,6 +855,15 @@
             .folder-input {
                 flex-direction: column;
             }
+
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .setting-row {
+                align-items: flex-start;
+            }
+
 
             .activity-path,
             .history-path {
@@ -1187,6 +1336,193 @@
 
     </div>
 
+
+
+    <!-- SETTINGS -->
+
+    <div class="section" id="settingsSection">
+
+        <div class="section-header">
+
+            <h2>
+                ⚙️ Settings
+            </h2>
+
+            <span class="settings-status" id="settingsStatus"></span>
+
+        </div>
+
+        <div class="settings-grid">
+
+            <div class="settings-card">
+
+                <h3>🔔 Notifications</h3>
+
+                <p class="settings-description">
+                    Control which events can trigger extension notifications.
+                </p>
+
+                <div class="setting-row">
+
+                    <div class="setting-label">
+                        <strong>Duplicate notifications</strong>
+                        <span>Notify when a downloaded file is a duplicate.</span>
+                    </div>
+
+                    <input
+                        class="setting-toggle"
+                        type="checkbox"
+                        id="settingDuplicateNotification"
+                    >
+
+                </div>
+
+                <div class="setting-row">
+
+                    <div class="setting-label">
+                        <strong>New-file notifications</strong>
+                        <span>Notify when a downloaded file is new.</span>
+                    </div>
+
+                    <input
+                        class="setting-toggle"
+                        type="checkbox"
+                        id="settingNewNotification"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <div class="settings-card">
+
+                <h3>🔍 Detection</h3>
+
+                <p class="settings-description">
+                    Choose how downloaded files are checked.
+                </p>
+
+                <div class="setting-row">
+
+                    <div class="setting-label">
+                        <strong>Filename pre-check</strong>
+                        <span>Check the filename before full file verification.</span>
+                    </div>
+
+                    <input
+                        class="setting-toggle"
+                        type="checkbox"
+                        id="settingFilenamePrecheck"
+                    >
+
+                </div>
+
+                <div class="setting-row">
+
+                    <div class="setting-label">
+                        <strong>SHA-256 verification</strong>
+                        <span>Use file content hashing for duplicate verification.</span>
+                    </div>
+
+                    <input
+                        class="setting-toggle"
+                        type="checkbox"
+                        id="settingShaVerification"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <div class="settings-card">
+
+                <h3>⏱️ Notification Duration</h3>
+
+                <p class="settings-description">
+                    Set how long each notification remains visible.
+                </p>
+
+                <div class="setting-row">
+
+                    <div class="setting-label">
+                        <strong>Duplicate notification</strong>
+                        <span>Duration in seconds.</span>
+                    </div>
+
+                    <input
+                        class="setting-number"
+                        type="number"
+                        min="1"
+                        max="60"
+                        step="1"
+                        id="settingDuplicateDuration"
+                    >
+
+                </div>
+
+                <div class="setting-row">
+
+                    <div class="setting-label">
+                        <strong>New-file notification</strong>
+                        <span>Duration in seconds.</span>
+                    </div>
+
+                    <input
+                        class="setting-number"
+                        type="number"
+                        min="1"
+                        max="60"
+                        step="1"
+                        id="settingNewDuration"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <div class="settings-card">
+
+                <h3>🔗 Extension Settings</h3>
+
+                <p class="settings-description">
+                    These controls use the same settings stored by the
+                    Duplicate Guard Chrome extension.
+                </p>
+
+                <div class="settings-warning">
+                    Dashboard changes are saved by the Flask server and
+                    are automatically read by the extension whenever the
+                    Duplicate Guard server is available. If the server is
+                    offline, the extension safely falls back to its local
+                    settings.
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="settings-actions">
+
+            <button
+                class="settings-save"
+                onclick="saveDashboardSettings()"
+            >
+                💾 Save Settings
+            </button>
+
+            <button
+                class="settings-reset"
+                onclick="resetDashboardSettings()"
+            >
+                ↩️ Reset Defaults
+            </button>
+
+        </div>
+
+    </div>
 
 
     <!-- SUPPORTED FILE TYPES -->
@@ -3657,11 +3993,437 @@ async function refreshAll() {
 }
 
 // ======================================================
+// DASHBOARD SETTINGS
+// ======================================================
+
+const DASHBOARD_SETTINGS_KEY =
+    "duplicateGuardDashboardSettings";
+
+
+const DASHBOARD_DEFAULT_SETTINGS = {
+
+    duplicateNotifications: true,
+
+    newNotifications: true,
+
+    filenamePrecheck: true,
+
+    shaVerification: true,
+
+    duplicateDuration: 10,
+
+    newDuration: 5
+
+};
+
+
+function getDashboardSettings() {
+
+    try {
+
+        const saved =
+            JSON.parse(
+                localStorage.getItem(
+                    DASHBOARD_SETTINGS_KEY
+                ) || "null"
+            );
+
+
+        return {
+
+            ...DASHBOARD_DEFAULT_SETTINGS,
+
+            ...(saved || {})
+
+        };
+
+    }
+
+    catch (error) {
+
+        console.warn(
+            "Could not read dashboard settings:",
+            error
+        );
+
+
+        return {
+            ...DASHBOARD_DEFAULT_SETTINGS
+        };
+
+    }
+
+}
+
+
+
+async function loadDashboardSettingsFromServer() {
+
+    try {
+
+        const response =
+            await fetch(
+                "/settings"
+            );
+
+        if (!response.ok) {
+            throw new Error(
+                "Could not load settings."
+            );
+        }
+
+        const serverSettings =
+            await response.json();
+
+        const settings = {
+
+            ...DASHBOARD_DEFAULT_SETTINGS,
+
+            ...(serverSettings || {})
+
+        };
+
+        localStorage.setItem(
+
+            DASHBOARD_SETTINGS_KEY,
+
+            JSON.stringify(
+                settings
+            )
+
+        );
+
+        populateDashboardSettings();
+loadDashboardSettingsFromServer();
+
+        setSettingsStatus(
+            "Settings loaded."
+        );
+
+        return true;
+
+    }
+
+    catch (error) {
+
+        console.warn(
+            "Could not load dashboard settings from server:",
+            error
+        );
+
+        populateDashboardSettings();
+
+        return false;
+
+    }
+
+}
+
+
+function setSettingsStatus(
+    message
+) {
+
+    const status =
+        document.getElementById(
+            "settingsStatus"
+        );
+
+
+    if (!status) {
+        return;
+    }
+
+
+    status.textContent =
+        message;
+
+
+    window.clearTimeout(
+        window.__settingsStatusTimer
+    );
+
+
+    window.__settingsStatusTimer =
+        window.setTimeout(
+            () => {
+
+                status.textContent = "";
+
+            },
+            2500
+        );
+
+}
+
+
+function populateDashboardSettings() {
+
+    const settings =
+        getDashboardSettings();
+
+
+    document.getElementById(
+        "settingDuplicateNotification"
+    ).checked =
+        Boolean(
+            settings.duplicateNotifications
+        );
+
+
+    document.getElementById(
+        "settingNewNotification"
+    ).checked =
+        Boolean(
+            settings.newNotifications
+        );
+
+
+    document.getElementById(
+        "settingFilenamePrecheck"
+    ).checked =
+        Boolean(
+            settings.filenamePrecheck
+        );
+
+
+    document.getElementById(
+        "settingShaVerification"
+    ).checked =
+        Boolean(
+            settings.shaVerification
+        );
+
+
+    document.getElementById(
+        "settingDuplicateDuration"
+    ).value =
+        settings.duplicateDuration;
+
+
+    document.getElementById(
+        "settingNewDuration"
+    ).value =
+        settings.newDuration;
+
+}
+
+
+function getNumberSetting(
+    elementId,
+    fallback
+) {
+
+    const element =
+        document.getElementById(
+            elementId
+        );
+
+
+    const value =
+        Number(
+            element.value
+        );
+
+
+    if (!Number.isFinite(value)) {
+
+        return fallback;
+
+    }
+
+
+    return Math.max(
+        1,
+        Math.min(
+            60,
+            Math.round(value)
+        )
+    );
+
+}
+
+
+async function saveDashboardSettings() {
+
+    const settings = {
+
+        duplicateNotifications:
+            document.getElementById(
+                "settingDuplicateNotification"
+            ).checked,
+
+        newFileNotifications:
+            document.getElementById(
+                "settingNewNotification"
+            ).checked,
+
+        filenamePrecheck:
+            document.getElementById(
+                "settingFilenamePrecheck"
+            ).checked,
+
+        shaVerification:
+            document.getElementById(
+                "settingShaVerification"
+            ).checked,
+
+        duplicateDuration:
+            getNumberSetting(
+                "settingDuplicateDuration",
+                DASHBOARD_DEFAULT_SETTINGS
+                    .duplicateDuration
+            ),
+
+        newFileDuration:
+            getNumberSetting(
+                "settingNewDuration",
+                DASHBOARD_DEFAULT_SETTINGS
+                    .newDuration
+            )
+
+    };
+
+    try {
+
+        const response =
+            await fetch(
+                "/settings",
+                {
+                    method:
+                        "POST",
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+                    body:
+                        JSON.stringify(
+                            settings
+                        )
+                }
+            );
+
+        const data =
+            await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.error ||
+                "Could not save settings."
+            );
+        }
+
+        localStorage.setItem(
+
+            DASHBOARD_SETTINGS_KEY,
+
+            JSON.stringify(
+                data.settings
+            )
+
+        );
+
+        populateDashboardSettings();
+
+        setSettingsStatus(
+            "Settings saved to server."
+        );
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Could not save dashboard settings:",
+            error
+        );
+
+        setSettingsStatus(
+            "Could not save settings."
+        );
+
+    }
+
+}
+
+
+async function resetDashboardSettings() {
+
+    const defaults = {
+        ...DASHBOARD_DEFAULT_SETTINGS
+    };
+
+    try {
+
+        const response =
+            await fetch(
+                "/settings",
+                {
+                    method:
+                        "POST",
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+                    body:
+                        JSON.stringify(
+                            defaults
+                        )
+                }
+            );
+
+        const data =
+            await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.error ||
+                "Could not reset settings."
+            );
+        }
+
+        localStorage.setItem(
+
+            DASHBOARD_SETTINGS_KEY,
+
+            JSON.stringify(
+                data.settings
+            )
+
+        );
+
+        populateDashboardSettings();
+
+        setSettingsStatus(
+            "Defaults restored."
+        );
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Could not reset dashboard settings:",
+            error
+        );
+
+        setSettingsStatus(
+            "Could not reset settings."
+        );
+
+    }
+
+}
+
+
+// ======================================================
 // START
 // ======================================================
 
 loadDashboard();
 loadHistory();
+
+populateDashboardSettings();
 
 </script>
 

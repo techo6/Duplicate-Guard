@@ -34,6 +34,200 @@ DATABASE = os.path.join(
 
 
 # ============================================================
+# SETTINGS
+# ============================================================
+
+SETTINGS_FILE = os.path.join(
+    BASE_DIR,
+    "settings.json"
+)
+
+DEFAULT_SETTINGS = {
+    "duplicateNotifications": True,
+    "newFileNotifications": True,
+    "filenamePrecheck": True,
+    "shaVerification": True,
+    "duplicateDuration": 10,
+    "newFileDuration": 5
+}
+
+
+def load_settings():
+
+    settings = dict(DEFAULT_SETTINGS)
+
+    try:
+
+        if os.path.isfile(SETTINGS_FILE):
+
+            import json
+
+            with open(
+                SETTINGS_FILE,
+                "r",
+                encoding="utf-8"
+            ) as file:
+
+                saved = json.load(file)
+
+            if isinstance(saved, dict):
+                settings.update(saved)
+
+    except Exception as e:
+
+        print(
+            "[SETTINGS LOAD ERROR]",
+            e
+        )
+
+    # Sanitize values so malformed settings
+    # can never break the extension.
+
+    settings["duplicateNotifications"] = bool(
+        settings.get(
+            "duplicateNotifications",
+            DEFAULT_SETTINGS["duplicateNotifications"]
+        )
+    )
+
+    settings["newFileNotifications"] = bool(
+        settings.get(
+            "newFileNotifications",
+            DEFAULT_SETTINGS["newFileNotifications"]
+        )
+    )
+
+    settings["filenamePrecheck"] = bool(
+        settings.get(
+            "filenamePrecheck",
+            DEFAULT_SETTINGS["filenamePrecheck"]
+        )
+    )
+
+    settings["shaVerification"] = bool(
+        settings.get(
+            "shaVerification",
+            DEFAULT_SETTINGS["shaVerification"]
+        )
+    )
+
+    for key, fallback in (
+        ("duplicateDuration", 10),
+        ("newFileDuration", 5)
+    ):
+
+        try:
+
+            value = int(
+                settings.get(
+                    key,
+                    fallback
+                )
+            )
+
+        except (TypeError, ValueError):
+
+            value = fallback
+
+        settings[key] = max(
+            1,
+            min(
+                60,
+                value
+            )
+        )
+
+    return settings
+
+
+def save_settings(settings):
+
+    import json
+
+    clean = dict(DEFAULT_SETTINGS)
+
+    if isinstance(settings, dict):
+        clean.update(settings)
+
+    # Reuse the same validation as load_settings.
+    old_file_exists = os.path.isfile(SETTINGS_FILE)
+
+    try:
+
+        with open(
+            SETTINGS_FILE,
+            "w",
+            encoding="utf-8"
+        ) as file:
+
+            json.dump(
+                {
+                    key: value
+                    for key, value in load_settings_from_dict(clean).items()
+                },
+                file,
+                indent=4
+            )
+
+        return load_settings()
+
+    except Exception as e:
+
+        if not old_file_exists:
+            try:
+                if os.path.exists(SETTINGS_FILE):
+                    os.remove(SETTINGS_FILE)
+            except Exception:
+                pass
+
+        raise e
+
+
+def load_settings_from_dict(settings):
+
+    clean = dict(DEFAULT_SETTINGS)
+
+    if isinstance(settings, dict):
+        clean.update(settings)
+
+    clean["duplicateNotifications"] = bool(
+        clean.get("duplicateNotifications")
+    )
+
+    clean["newFileNotifications"] = bool(
+        clean.get("newFileNotifications")
+    )
+
+    clean["filenamePrecheck"] = bool(
+        clean.get("filenamePrecheck")
+    )
+
+    clean["shaVerification"] = bool(
+        clean.get("shaVerification")
+    )
+
+    for key, fallback in (
+        ("duplicateDuration", 10),
+        ("newFileDuration", 5)
+    ):
+
+        try:
+            value = int(clean.get(key, fallback))
+        except (TypeError, ValueError):
+            value = fallback
+
+        clean[key] = max(
+            1,
+            min(
+                60,
+                value
+            )
+        )
+
+    return clean
+
+
+# ============================================================
 # SUPPORTED FILE TYPES
 # ============================================================
 
@@ -1444,6 +1638,80 @@ def status():
             )
 
     })
+
+
+# ============================================================
+# SETTINGS API
+# ============================================================
+
+@app.route(
+    "/settings",
+    methods=["GET"]
+)
+def get_settings():
+
+    return jsonify(
+        load_settings()
+    )
+
+
+@app.route(
+    "/settings",
+    methods=["POST"]
+)
+def update_settings():
+
+    data = request.get_json(
+        silent=True
+    ) or {}
+
+    if not isinstance(data, dict):
+
+        return jsonify({
+            "error":
+                "Settings must be a JSON object."
+        }), 400
+
+    try:
+
+        settings = load_settings_from_dict(
+            data
+        )
+
+        import json
+
+        with open(
+            SETTINGS_FILE,
+            "w",
+            encoding="utf-8"
+        ) as file:
+
+            json.dump(
+                settings,
+                file,
+                indent=4
+            )
+
+        return jsonify({
+            "success":
+                True,
+            "settings":
+                settings
+        })
+
+    except Exception as e:
+
+        print(
+            "[SETTINGS SAVE ERROR]",
+            e
+        )
+
+        return jsonify({
+            "success":
+                False,
+            "error":
+                "Could not save settings."
+        }), 500
 
 
 # ============================================================

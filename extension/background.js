@@ -10,6 +10,16 @@ const SERVER =
 
 
 // ======================================================
+// SERVER CONNECTION STATE
+// ======================================================
+
+let serverOfflineUntil = 0;
+
+const SERVER_RETRY_DELAY =
+    10000; // 10 seconds
+
+
+// ======================================================
 // SETTINGS
 // ======================================================
 
@@ -30,21 +40,35 @@ const DEFAULT_SETTINGS = {
 };
 
 
+// ======================================================
+// GET SETTINGS
+// ======================================================
+
 async function getSettings() {
+
+    let settings = {
+        ...DEFAULT_SETTINGS
+    };
+
+
+    // --------------------------------------------------
+    // Always start with local settings.
+    // This is important when Flask is OFF.
+    // --------------------------------------------------
 
     try {
 
-        const result =
+        const localResult =
             await chrome.storage.local.get(
                 ["duplicateGuardSettings"]
             );
 
 
-        return {
+        settings = {
 
-            ...DEFAULT_SETTINGS,
+            ...settings,
 
-            ...(result.duplicateGuardSettings || {})
+            ...(localResult.duplicateGuardSettings || {})
 
         };
 
@@ -53,15 +77,60 @@ async function getSettings() {
     catch (error) {
 
         console.warn(
-            "Could not load settings. Using defaults."
+            "Could not read local settings."
+        );
+
+    }
+
+
+    // --------------------------------------------------
+    // Try server settings.
+    // --------------------------------------------------
+
+    const serverSettings =
+        await serverRequest(
+            "/settings"
         );
 
 
-        return {
-            ...DEFAULT_SETTINGS
+    if (
+        serverSettings &&
+        serverSettings.settings
+    ) {
+
+        settings = {
+
+            ...settings,
+
+            ...serverSettings.settings
+
         };
 
+
+        // Keep extension storage synchronized.
+        try {
+
+            await chrome.storage.local.set({
+
+                duplicateGuardSettings:
+                    settings
+
+            });
+
+        }
+
+        catch (error) {
+
+            console.warn(
+                "Could not synchronize local settings."
+            );
+
+        }
+
     }
+
+
+    return settings;
 
 }
 
@@ -75,13 +144,61 @@ async function serverRequest(
     options = {}
 ) {
 
+    // --------------------------------------------------
+    // If we recently detected that Flask is offline,
+    // don't repeatedly wait for failed connections.
+    // --------------------------------------------------
+
+    if (
+        Date.now() <
+        serverOfflineUntil
+    ) {
+
+        return null;
+
+    }
+
+
+    const controller =
+        new AbortController();
+
+
+    const timeout =
+        setTimeout(
+
+            () => {
+
+                controller.abort();
+
+            },
+
+            2000
+
+        );
+
+
     try {
 
         const response =
             await fetch(
+
                 SERVER + endpoint,
-                options
+
+                {
+
+                    ...options,
+
+                    signal:
+                        controller.signal
+
+                }
+
             );
+
+
+        clearTimeout(
+            timeout
+        );
 
 
         if (!response.ok) {
@@ -91,9 +208,23 @@ async function serverRequest(
                 response.status
             );
 
+
+            serverOfflineUntil =
+                Date.now() +
+                SERVER_RETRY_DELAY;
+
+
             return null;
 
         }
+
+
+        // ------------------------------------------------
+        // Successful response means Flask is online.
+        // ------------------------------------------------
+
+        serverOfflineUntil =
+            0;
 
 
         return await response.json();
@@ -102,8 +233,23 @@ async function serverRequest(
 
     catch (error) {
 
-        console.warn(
-            "Duplicate Guard server is unavailable."
+        clearTimeout(
+            timeout
+        );
+
+
+        // ------------------------------------------------
+        // Flask is unavailable.
+        // Do NOT interfere with the download.
+        // ------------------------------------------------
+
+        serverOfflineUntil =
+            Date.now() +
+            SERVER_RETRY_DELAY;
+
+
+        console.log(
+            "Duplicate Guard server is offline."
         );
 
 
@@ -137,11 +283,19 @@ function clampDuration(
 
 
     return Math.min(
+
         60,
+
         Math.max(
+
             1,
-            Math.round(number)
+
+            Math.round(
+                number
+            )
+
         )
+
     );
 
 }
@@ -214,10 +368,12 @@ function isSupportedFile(
 
 
     return supportedExtensions.some(
+
         extension =>
             lowerPath.endsWith(
                 extension
             )
+
     );
 
 }
@@ -249,17 +405,13 @@ function getFileName(
 // SAVE DOWNLOAD HISTORY
 // ======================================================
 
-// ======================================================
-// SAVE DOWNLOAD HISTORY
-// ======================================================
-
 async function saveActivity(
     activity
 ) {
 
-    // ----------------------------------------------
+    // --------------------------------------------------
     // SAVE LOCALLY
-    // ----------------------------------------------
+    // --------------------------------------------------
 
     try {
 
@@ -303,67 +455,52 @@ async function saveActivity(
     }
 
 
-    // ----------------------------------------------
-    // SEND TO DASHBOARD SERVER
-    // ----------------------------------------------
+    // --------------------------------------------------
+    // TRY DASHBOARD SYNC
+    // --------------------------------------------------
 
-    try {
+    await serverRequest(
 
-        await serverRequest(
+        "/activity",
 
-            "/activity",
+        {
 
-            {
+            method:
+                "POST",
 
-                method:
-                    "POST",
+            headers: {
 
-                headers: {
+                "Content-Type":
+                    "application/json"
 
-                    "Content-Type":
-                        "application/json"
+            },
 
-                },
+            body:
+                JSON.stringify({
 
-                body:
-                    JSON.stringify({
+                    type:
+                        activity.type,
 
-                        type:
-                            activity.type,
+                    file:
+                        activity.file,
 
-                        file:
-                            activity.file,
+                    existingFile:
+                        activity.existingFile ||
+                        null,
 
-                        existingFile:
-                            activity.existingFile ||
-                            null,
+                    similarFile:
+                        activity.similarFile ||
+                        null,
 
-                        similarFile:
-                            activity.similarFile ||
-                            null,
+                    time:
+                        activity.time ||
+                        Date.now()
 
-                        time:
-                            activity.time ||
-                            Date.now()
+                })
 
-                    })
+        }
 
-            }
-
-        );
-
-    }
-
-    catch (error) {
-
-        // Never allow activity syncing
-        // to interfere with downloads.
-
-        console.warn(
-            "Could not sync activity with dashboard."
-        );
-
-    }
+    );
 
 }
 
@@ -435,6 +572,11 @@ async function checkDownloadFilename(
         );
 
 
+    // --------------------------------------------------
+    // Server offline.
+    // Do not store stale information.
+    // --------------------------------------------------
+
     if (!result) {
 
         return;
@@ -505,9 +647,26 @@ chrome.downloads.onCreated.addListener(
         );
 
 
-        await checkDownloadFilename(
-            download
-        );
+        // ------------------------------------------------
+        // Filename check is optional.
+        // Never blocks the download.
+        // ------------------------------------------------
+
+        try {
+
+            await checkDownloadFilename(
+                download
+            );
+
+        }
+
+        catch (error) {
+
+            console.warn(
+                "Filename check failed."
+            );
+
+        }
 
     }
 
@@ -631,11 +790,18 @@ chrome.downloads.onChanged.addListener(
                     );
 
 
-                // Server offline
+                // ------------------------------------------------
+                // SERVER OFFLINE
+                //
+                // IMPORTANT:
+                // Do not treat the old filename match as
+                // a confirmed duplicate.
+                // ------------------------------------------------
+
                 if (!result) {
 
-                    console.warn(
-                        "Duplicate check skipped because server is offline."
+                    console.log(
+                        "Server unavailable. Download remains untouched."
                     );
 
 
@@ -698,10 +864,6 @@ chrome.downloads.onChanged.addListener(
                     );
 
 
-                // ----------------------------------------------
-                // SAVE LAST DUPLICATE
-                // ----------------------------------------------
-
                 await chrome.storage.local.set({
 
                     lastDuplicate: {
@@ -720,10 +882,6 @@ chrome.downloads.onChanged.addListener(
                 });
 
 
-                // ----------------------------------------------
-                // SAVE HISTORY
-                // ----------------------------------------------
-
                 await saveActivity({
 
                     type:
@@ -741,9 +899,9 @@ chrome.downloads.onChanged.addListener(
                 });
 
 
-                // ----------------------------------------------
-                // DUPLICATE NOTIFICATION
-                // ----------------------------------------------
+                // ------------------------------------------------
+                // NOTIFICATION
+                // ------------------------------------------------
 
                 if (
                     settings.duplicateNotifications
@@ -1192,10 +1350,9 @@ chrome.notifications.onButtonClicked.addListener(
 
                                 })
 
-                        }
+                            }
 
-                    );
-
+                        );
 
                 if (!response.ok) {
 
@@ -1288,6 +1445,56 @@ chrome.runtime.onStartup.addListener(
         await chrome.storage.local.remove(
             ["earlyDuplicate"]
         );
+
+    }
+
+);
+
+
+// ======================================================
+// EXTENSION INSTALLED / UPDATED
+// ======================================================
+
+chrome.runtime.onInstalled.addListener(
+
+    async () => {
+
+        await chrome.storage.local.remove(
+            ["earlyDuplicate"]
+        );
+
+
+        // Make sure local settings exist.
+        try {
+
+            const result =
+                await chrome.storage.local.get(
+                    ["duplicateGuardSettings"]
+                );
+
+
+            if (
+                !result.duplicateGuardSettings
+            ) {
+
+                await chrome.storage.local.set({
+
+                    duplicateGuardSettings:
+                        DEFAULT_SETTINGS
+
+                });
+
+            }
+
+        }
+
+        catch (error) {
+
+            console.warn(
+                "Could not initialize settings."
+            );
+
+        }
 
     }
 
