@@ -154,6 +154,334 @@
     grid-column: span 1;
 }
 
+        /* ======================================================
+           DUPLICATE GROUPS UI — PHASE 6.2.2.2
+           Visual-only polish. No behavior/IDs changed.
+           ====================================================== */
+
+        .duplicate-group {
+            padding: 18px;
+            border-radius: 14px;
+            background: #fbfcfd;
+            border-color: #dfe3e6;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.035);
+        }
+
+        .duplicate-group:hover {
+            border-color: #cfd4d8;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.055);
+        }
+
+        .duplicate-header {
+            padding-bottom: 13px;
+            border-bottom: 1px solid #eceeef;
+        }
+
+        .duplicate-title {
+            font-size: 17px;
+            line-height: 1.35;
+        }
+
+        .duplicate-info {
+            line-height: 1.45;
+        }
+
+        .wasted {
+            padding: 7px 9px;
+            border-radius: 7px;
+            background: #f3f4f5;
+            color: #4b5055;
+            font-size: 11px;
+        }
+
+        .recommendation {
+            padding: 14px;
+            border-radius: 10px;
+            box-shadow: 0 2px 7px rgba(0, 0, 0, 0.025);
+        }
+
+        .duplicate-file {
+            padding: 14px;
+            border-radius: 10px;
+            background: #fff;
+            border-color: #e0e3e6;
+        }
+
+        .duplicate-file.selected {
+            border-width: 2px;
+            padding: 13px;
+            background: #f6f7f8;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.045);
+        }
+
+        .file-name {
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .file-path {
+            line-height: 1.45;
+        }
+
+        .file-actions button {
+            min-height: 31px;
+        }
+
+        .open-button,
+        .reveal-button,
+        .recycle-button {
+            transition: transform 0.16s ease,
+                        box-shadow 0.16s ease,
+                        background 0.16s ease;
+        }
+
+        .open-button:hover,
+        .reveal-button:hover,
+        .recycle-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 7px rgba(0, 0, 0, 0.08);
+        }
+
+        .recycle-selected-button {
+            border-radius: 9px;
+            padding: 10px 12px;
+        }
+
+        /* ======================================================
+           ACTIVITY / HISTORY UI — PHASE 6.2.2.3
+           Visual-only polish. No behavior/IDs changed.
+           ====================================================== */
+
+        .activity-list {
+            gap: 9px;
+        }
+
+        .activity-item {
+            position: relative;
+            padding: 13px 14px;
+            border-radius: 10px;
+            border-color: #e0e3e6;
+            background: #fbfcfd;
+            transition: border-color 0.18s ease,
+                        box-shadow 0.18s ease,
+                        transform 0.18s ease;
+        }
+
+        .activity-item:hover {
+            border-color: #d1d5d9;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.045);
+            transform: translateY(-1px);
+        }
+
+        .activity-icon {
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+            background: #f0f2f4;
+            border-radius: 8px;
+        }
+
+        .activity-content {
+            padding-top: 1px;
+        }
+
+        .activity-title {
+            font-size: 12px;
+            line-height: 1.35;
+        }
+
+        .activity-file {
+            margin-top: 5px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .activity-path {
+            margin-top: 4px;
+            font-size: 10px;
+            line-height: 1.45;
+            color: #73797e;
+        }
+
+        .activity-time {
+            margin-top: 6px;
+            font-size: 9px;
+            color: #969ba0;
+        }
+
+        .activity-empty {
+            min-height: 92px;
+            padding: 24px;
+            border-radius: 10px;
+            background: #fafbfc;
+            border-color: #d9dde1;
+            color: #73797e;
+        }
+
+        .history-empty {
+            min-height: 92px;
+            padding: 24px;
+            border-radius: 10px;
+        }
+
+        /* ======================================================
+           MONITORED FOLDERS UI — PHASE 6.2.2.4
+           Visual-only polish. No behavior/IDs changed.
+           ====================================================== */
+
+        .folder {
+            padding: 14px 15px;
+            border-radius: 10px;
+            border-color: #e0e3e6;
+            background: #fbfcfd;
+            transition: border-color 0.18s ease,
+                        background 0.18s ease,
+                        box-shadow 0.18s ease,
+                        transform 0.18s ease;
+        }
+
+        .folder:hover {
+            border-color: #d0d4d8;
+            background: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.045);
+            transform: translateY(-1px);
+        }
+
+        .folder-path {
+            font-size: 12px;
+            line-height: 1.5;
+            color: #444a4f;
+        }
+
+        .folder-actions {
+            gap: 7px;
+        }
+
+        .folder-actions button {
+            min-height: 31px;
+        }
+
+        .add,
+        .remove {
+            transition: transform 0.16s ease,
+                        box-shadow 0.16s ease,
+                        background 0.16s ease;
+        }
+
+        .add:hover,
+        .remove:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 7px rgba(0, 0, 0, 0.08);
+        }
+
+        .add {
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+        .remove {
+            padding-left: 11px;
+            padding-right: 11px;
+        }
+
+        /* ======================================================
+           SUPPORTED FILE TYPES UI — PHASE 6.2.2.5
+           Visual-only polish. No behavior/IDs changed.
+           ====================================================== */
+
+        .extensions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            align-items: center;
+        }
+
+        .extension {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 28px;
+            padding: 5px 9px;
+            border: 1px solid #dfe2e5;
+            border-radius: 7px;
+            background: #f7f8f9;
+            color: #555b60;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1;
+            transition: background 0.16s ease,
+                        border-color 0.16s ease,
+                        transform 0.16s ease,
+                        box-shadow 0.16s ease;
+        }
+
+        .extension:hover {
+            background: #ffffff;
+            border-color: #cfd4d8;
+            box-shadow: 0 2px 7px rgba(0, 0, 0, 0.055);
+            transform: translateY(-1px);
+        }
+
+        /* ======================================================
+           EMPTY / ERROR STATES UI — PHASE 6.2.2.6
+           Visual-only polish. No behavior/IDs changed.
+           ====================================================== */
+
+        .no-duplicates {
+            min-height: 105px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 26px;
+            border: 1px dashed #d5d9dd;
+            border-radius: 11px;
+            background: #fafbfc;
+            color: #73797e;
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        .activity-empty,
+        .history-empty {
+            min-height: 95px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            border: 1px dashed #d5d9dd;
+            border-radius: 11px;
+            background: #fafbfc;
+            color: #73797e;
+            font-size: 12px;
+            line-height: 1.55;
+            text-align: center;
+        }
+
+        .status {
+            padding: 10px 12px;
+            border-radius: 8px;
+            color: #73797e;
+            background: #f7f8f9;
+            border: 1px solid #e4e7ea;
+        }
+
+        .safe-note {
+            border-radius: 9px;
+            padding: 11px 12px;
+            line-height: 1.5;
+        }
+
+        .results-info {
+            line-height: 1.45;
+        }
+
+
+
+
+
+
 @media (min-width: 1101px) {
 
     .cards .card:nth-child(7) {
@@ -632,40 +960,54 @@
     padding: 25px;
     color: #777;
 }
-
+        /* ======================================================
+           SETTINGS UI — PHASE 6.2.1
+           Visual-only polish. IDs and behavior unchanged.
+           ====================================================== */
 
         .settings-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 14px;
+            gap: 16px;
         }
 
         .settings-card {
-            border: 1px solid #e3e6e9;
-            border-radius: 11px;
-            padding: 15px;
-            background: #fafbfc;
+            border: 1px solid #e1e4e7;
+            border-radius: 13px;
+            padding: 17px;
+            background: #fbfcfd;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.025);
+            transition: border-color 0.18s ease,
+                        box-shadow 0.18s ease,
+                        transform 0.18s ease;
+        }
+
+        .settings-card:hover {
+            border-color: #d4d8dc;
+            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.045);
+            transform: translateY(-1px);
         }
 
         .settings-card h3 {
-            margin: 0 0 5px;
+            margin: 0 0 6px;
             font-size: 13px;
-            color: #303438;
+            color: #272b2f;
+            font-weight: 750;
         }
 
         .settings-description {
-            margin: 0 0 13px;
-            color: #7a8086;
+            margin: 0 0 14px;
+            color: #73797e;
             font-size: 11px;
-            line-height: 1.45;
+            line-height: 1.5;
         }
 
         .setting-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 15px;
-            padding: 10px 0;
+            gap: 16px;
+            padding: 11px 0;
             border-top: 1px solid #eceeef;
         }
 
@@ -682,19 +1024,20 @@
             display: block;
             font-size: 12px;
             color: #34383c;
+            line-height: 1.35;
         }
 
         .setting-label span {
             display: block;
-            margin-top: 3px;
+            margin-top: 4px;
             color: #858b90;
             font-size: 10px;
-            line-height: 1.35;
+            line-height: 1.4;
         }
 
         .setting-toggle {
-            width: 42px;
-            height: 23px;
+            width: 44px;
+            height: 24px;
             appearance: none;
             border: 1px solid #cfd4d8;
             border-radius: 999px;
@@ -702,19 +1045,20 @@
             cursor: pointer;
             position: relative;
             flex-shrink: 0;
-            transition: background 0.18s ease, border-color 0.18s ease;
+            transition: background 0.18s ease,
+                        border-color 0.18s ease;
         }
 
         .setting-toggle::after {
             content: "";
             position: absolute;
-            width: 17px;
-            height: 17px;
+            width: 18px;
+            height: 18px;
             top: 2px;
             left: 2px;
             border-radius: 50%;
             background: white;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
             transition: transform 0.18s ease;
         }
 
@@ -724,24 +1068,38 @@
         }
 
         .setting-toggle:checked::after {
-            transform: translateX(19px);
+            transform: translateX(20px);
+        }
+
+        .setting-toggle:focus-visible,
+        .setting-number:focus-visible {
+            outline: 3px solid rgba(80, 86, 92, 0.12);
+            outline-offset: 2px;
         }
 
         .setting-number {
-            width: 86px;
+            width: 88px;
             padding: 8px 9px;
             border: 1px solid #dfe2e5;
             border-radius: 8px;
             background: white;
             font-size: 12px;
             outline: none;
+            color: #292c30;
+            transition: border-color 0.18s ease,
+                        box-shadow 0.18s ease;
+        }
+
+        .setting-number:focus {
+            border-color: #9aa0a6;
+            box-shadow: 0 0 0 3px rgba(80, 86, 92, 0.08);
         }
 
         .settings-actions {
             display: flex;
             align-items: center;
             gap: 9px;
-            margin-top: 15px;
+            margin-top: 16px;
             flex-wrap: wrap;
         }
 
@@ -763,15 +1121,22 @@
         }
 
         .settings-warning {
-            margin-top: 11px;
-            padding: 10px 12px;
+            margin-top: 12px;
+            padding: 11px 12px;
             border: 1px dashed #d7dadd;
-            border-radius: 8px;
+            border-radius: 9px;
             background: #f7f8f9;
             color: #73797e;
             font-size: 10px;
-            line-height: 1.45;
+            line-height: 1.5;
         }
+
+        @media (max-width: 800px) {
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
 
         .history-toolbar {
             display: grid;
@@ -4276,7 +4641,11 @@ async function loadDashboardSettingsFromServer() {
 
         const response =
             await fetch(
-                "/settings"
+                "/settings?time=" +
+                Date.now(),
+                {
+                    cache: "no-store"
+                }
             );
 
         if (!response.ok) {
@@ -4307,7 +4676,6 @@ async function loadDashboardSettingsFromServer() {
         );
 
         populateDashboardSettings();
-loadDashboardSettingsFromServer();
 
         setSettingsStatus(
             "Settings loaded."
@@ -4519,22 +4887,61 @@ async function saveDashboardSettings() {
         const data =
             await response.json();
 
-        if (!response.ok || !data.success) {
+
+        if (!response.ok) {
+
             throw new Error(
                 data.error ||
                 "Could not save settings."
             );
+
         }
+
+
+        // POST may return either:
+        // { success: true, settings: {...} }
+        // or the settings object directly.
+
+        const serverSettings =
+            data &&
+            data.settings &&
+            typeof data.settings === "object"
+                ? data.settings
+                : data;
+
+
+        if (
+            !serverSettings ||
+            typeof serverSettings !== "object" ||
+            Array.isArray(serverSettings)
+        ) {
+
+            throw new Error(
+                "Invalid settings response."
+            );
+
+        }
+
+
+        const confirmedSettings = {
+
+            ...DASHBOARD_DEFAULT_SETTINGS,
+
+            ...serverSettings
+
+        };
+
 
         localStorage.setItem(
 
             DASHBOARD_SETTINGS_KEY,
 
             JSON.stringify(
-                data.settings
+                confirmedSettings
             )
 
         );
+
 
         populateDashboardSettings();
 
@@ -4588,22 +4995,44 @@ async function resetDashboardSettings() {
         const data =
             await response.json();
 
-        if (!response.ok || !data.success) {
+
+        if (!response.ok) {
+
             throw new Error(
                 data.error ||
                 "Could not reset settings."
             );
+
         }
+
+
+        const serverSettings =
+            data &&
+            data.settings &&
+            typeof data.settings === "object"
+                ? data.settings
+                : data;
+
+
+        const confirmedSettings = {
+
+            ...DASHBOARD_DEFAULT_SETTINGS,
+
+            ...(serverSettings || {})
+
+        };
+
 
         localStorage.setItem(
 
             DASHBOARD_SETTINGS_KEY,
 
             JSON.stringify(
-                data.settings
+                confirmedSettings
             )
 
         );
+
 
         populateDashboardSettings();
 
@@ -4636,7 +5065,7 @@ async function resetDashboardSettings() {
 loadDashboard();
 loadHistory();
 
-populateDashboardSettings();
+loadDashboardSettingsFromServer();
 
 </script>
 

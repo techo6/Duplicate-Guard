@@ -52,13 +52,99 @@ DEFAULT_SETTINGS = {
 }
 
 
+def sanitize_settings(settings):
+
+    clean = dict(DEFAULT_SETTINGS)
+
+    if isinstance(settings, dict):
+        clean.update(settings)
+
+
+    # --------------------------------------------------------
+    # Boolean settings
+    # --------------------------------------------------------
+
+    clean["duplicateNotifications"] = bool(
+        clean.get(
+            "duplicateNotifications"
+        )
+    )
+
+    clean["newFileNotifications"] = bool(
+        clean.get(
+            "newFileNotifications"
+        )
+    )
+
+    clean["filenamePrecheck"] = bool(
+        clean.get(
+            "filenamePrecheck"
+        )
+    )
+
+    clean["shaVerification"] = bool(
+        clean.get(
+            "shaVerification"
+        )
+    )
+
+
+    # --------------------------------------------------------
+    # Duration settings
+    # --------------------------------------------------------
+
+    for key, fallback in (
+
+        ("duplicateDuration", 10),
+
+        ("newFileDuration", 5)
+
+    ):
+
+        try:
+
+            value = int(
+                clean.get(
+                    key,
+                    fallback
+                )
+            )
+
+        except (
+            TypeError,
+            ValueError
+        ):
+
+            value = fallback
+
+
+        clean[key] = max(
+
+            1,
+
+            min(
+                60,
+                value
+            )
+
+        )
+
+
+    return clean
+
+
 def load_settings():
 
-    settings = dict(DEFAULT_SETTINGS)
+    settings = dict(
+        DEFAULT_SETTINGS
+    )
+
 
     try:
 
-        if os.path.isfile(SETTINGS_FILE):
+        if os.path.isfile(
+            SETTINGS_FILE
+        ):
 
             import json
 
@@ -68,10 +154,20 @@ def load_settings():
                 encoding="utf-8"
             ) as file:
 
-                saved = json.load(file)
+                saved = json.load(
+                    file
+                )
 
-            if isinstance(saved, dict):
-                settings.update(saved)
+
+            if isinstance(
+                saved,
+                dict
+            ):
+
+                settings.update(
+                    saved
+                )
+
 
     except Exception as e:
 
@@ -80,77 +176,28 @@ def load_settings():
             e
         )
 
-    # Sanitize values so malformed settings
-    # can never break the extension.
 
-    settings["duplicateNotifications"] = bool(
-        settings.get(
-            "duplicateNotifications",
-            DEFAULT_SETTINGS["duplicateNotifications"]
-        )
+    return sanitize_settings(
+        settings
     )
 
-    settings["newFileNotifications"] = bool(
-        settings.get(
-            "newFileNotifications",
-            DEFAULT_SETTINGS["newFileNotifications"]
-        )
-    )
 
-    settings["filenamePrecheck"] = bool(
-        settings.get(
-            "filenamePrecheck",
-            DEFAULT_SETTINGS["filenamePrecheck"]
-        )
-    )
-
-    settings["shaVerification"] = bool(
-        settings.get(
-            "shaVerification",
-            DEFAULT_SETTINGS["shaVerification"]
-        )
-    )
-
-    for key, fallback in (
-        ("duplicateDuration", 10),
-        ("newFileDuration", 5)
-    ):
-
-        try:
-
-            value = int(
-                settings.get(
-                    key,
-                    fallback
-                )
-            )
-
-        except (TypeError, ValueError):
-
-            value = fallback
-
-        settings[key] = max(
-            1,
-            min(
-                60,
-                value
-            )
-        )
-
-    return settings
-
-
-def save_settings(settings):
+def save_settings(
+    settings
+):
 
     import json
 
-    clean = dict(DEFAULT_SETTINGS)
 
-    if isinstance(settings, dict):
-        clean.update(settings)
+    clean = sanitize_settings(
+        settings
+    )
 
-    # Reuse the same validation as load_settings.
-    old_file_exists = os.path.isfile(SETTINGS_FILE)
+
+    old_file_exists = os.path.isfile(
+        SETTINGS_FILE
+    )
+
 
     try:
 
@@ -161,24 +208,36 @@ def save_settings(settings):
         ) as file:
 
             json.dump(
-                {
-                    key: value
-                    for key, value in load_settings_from_dict(clean).items()
-                },
+
+                clean,
+
                 file,
+
                 indent=4
+
             )
 
-        return load_settings()
+
+        return clean
+
 
     except Exception as e:
 
         if not old_file_exists:
+
             try:
-                if os.path.exists(SETTINGS_FILE):
-                    os.remove(SETTINGS_FILE)
+
+                if os.path.exists(
+                    SETTINGS_FILE
+                ):
+
+                    os.remove(
+                        SETTINGS_FILE
+                    )
+
             except Exception:
                 pass
+
 
         raise e
 
@@ -1408,7 +1467,7 @@ def open_file():
 
 
 # ============================================================
-# REVEAL FILE
+# REVEAL FILE IN WINDOWS EXPLORER
 # ============================================================
 
 @app.route(
@@ -1432,14 +1491,17 @@ def reveal_file():
 
         return jsonify({
 
-            "success":
-                False,
+            "success": False,
 
             "error":
                 "No file path provided"
 
         }), 400
 
+
+    # --------------------------------------------------------
+    # Resolve the complete Windows path
+    # --------------------------------------------------------
 
     file_path = os.path.abspath(
         os.path.expandvars(
@@ -1450,14 +1512,17 @@ def reveal_file():
     )
 
 
+    # --------------------------------------------------------
+    # Make sure the file actually exists
+    # --------------------------------------------------------
+
     if not os.path.isfile(
         file_path
     ):
 
         return jsonify({
 
-            "success":
-                False,
+            "success": False,
 
             "error":
                 "File does not exist",
@@ -1470,13 +1535,31 @@ def reveal_file():
 
     try:
 
-        subprocess.Popen([
+        # ----------------------------------------------------
+        # Windows Explorer
+        #
+        # /select, must be its own argument.
+        # This tells Explorer to:
+        #
+        # 1. Open the containing folder
+        # 2. Select/highlight the exact file
+        # ----------------------------------------------------
 
-            "explorer.exe",
+        subprocess.Popen(
 
-            f"/select,{file_path}"
+            [
 
-        ])
+                "explorer.exe",
+
+                "/select,",
+
+                file_path
+
+            ],
+
+            shell=False
+
+        )
 
 
         return jsonify({
@@ -1498,11 +1581,12 @@ def reveal_file():
                 False,
 
             "error":
-                str(e)
+                str(e),
+
+            "path":
+                file_path
 
         }), 500
-
-
 # ============================================================
 # DELETE FILE
 # ============================================================

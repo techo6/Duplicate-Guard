@@ -86,53 +86,69 @@ async function getSettings() {
     // 2. Get latest settings from Flask
     // --------------------------------------------------
 
+    const serverResponse =
+    await serverRequest(
+        "/settings"
+    );
+
+
+if (
+    serverResponse &&
+    typeof serverResponse === "object"
+) {
+
+    // Flask currently returns the settings directly:
+    //
+    // {
+    //     duplicateNotifications: true,
+    //     newFileNotifications: true,
+    //     filenamePrecheck: true,
+    //     shaVerification: true,
+    //     duplicateDuration: 20,
+    //     newFileDuration: 4
+    // }
+    //
+    // Also support a wrapped response just in case.
+
     const serverSettings =
-        await serverRequest(
-            "/settings"
-        );
+
+        serverResponse.settings &&
+        typeof serverResponse.settings === "object"
+
+            ? serverResponse.settings
+
+            : serverResponse;
 
 
-    if (
-        serverSettings &&
-        typeof serverSettings === "object"
-    ) {
+    settings = {
 
-        // Flask GET /settings returns the settings
-        // directly, NOT inside a "settings" property.
+        ...settings,
 
-        settings = {
+        ...serverSettings
 
-            ...settings,
-
-            ...serverSettings
-
-        };
+    };
 
 
-        // ------------------------------------------------
-        // 3. Keep extension storage synchronized
-        // ------------------------------------------------
+    try {
 
-        try {
+        await chrome.storage.local.set({
 
-            await chrome.storage.local.set({
+            duplicateGuardSettings:
+                settings
 
-                duplicateGuardSettings:
-                    settings
-
-            });
-
-        }
-
-        catch (error) {
-
-            console.warn(
-                "Could not synchronize local settings."
-            );
-
-        }
+        });
 
     }
+
+    catch (error) {
+
+        console.warn(
+            "Could not synchronize local settings."
+        );
+
+    }
+
+}
 
 
     return settings;
