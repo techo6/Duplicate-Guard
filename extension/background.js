@@ -51,11 +51,6 @@ async function getSettings() {
     };
 
 
-    // --------------------------------------------------
-    // Always start with local settings.
-    // This is important when Flask is OFF.
-    // --------------------------------------------------
-
     try {
 
         const localResult =
@@ -83,10 +78,6 @@ async function getSettings() {
     }
 
 
-    // --------------------------------------------------
-    // Try server settings.
-    // --------------------------------------------------
-
     const serverSettings =
         await serverRequest(
             "/settings"
@@ -107,7 +98,6 @@ async function getSettings() {
         };
 
 
-        // Keep extension storage synchronized.
         try {
 
             await chrome.storage.local.set({
@@ -143,11 +133,6 @@ async function serverRequest(
     endpoint,
     options = {}
 ) {
-
-    // --------------------------------------------------
-    // If we recently detected that Flask is offline,
-    // don't repeatedly wait for failed connections.
-    // --------------------------------------------------
 
     if (
         Date.now() <
@@ -219,10 +204,6 @@ async function serverRequest(
         }
 
 
-        // ------------------------------------------------
-        // Successful response means Flask is online.
-        // ------------------------------------------------
-
         serverOfflineUntil =
             0;
 
@@ -237,11 +218,6 @@ async function serverRequest(
             timeout
         );
 
-
-        // ------------------------------------------------
-        // Flask is unavailable.
-        // Do NOT interfere with the download.
-        // ------------------------------------------------
 
         serverOfflineUntil =
             Date.now() +
@@ -306,6 +282,140 @@ function clampDuration(
 // ======================================================
 
 const notificationData = {};
+
+
+// ======================================================
+// NOTIFICATION TIMERS
+// ======================================================
+
+const notificationTimers = {};
+
+
+// ======================================================
+// NOTIFICATION CLEANUP
+// ======================================================
+
+function clearNotificationState(
+    notificationId,
+    clearChromeNotification = true
+) {
+
+    // --------------------------------------------------
+    // Clear timer
+    // --------------------------------------------------
+
+    if (
+        notificationTimers[
+            notificationId
+        ]
+    ) {
+
+        clearTimeout(
+            notificationTimers[
+                notificationId
+            ]
+        );
+
+
+        delete notificationTimers[
+            notificationId
+        ];
+
+    }
+
+
+    // --------------------------------------------------
+    // Clear Chrome notification
+    // --------------------------------------------------
+
+    if (
+        clearChromeNotification
+    ) {
+
+        try {
+
+            chrome.notifications.clear(
+                notificationId
+            );
+
+        }
+
+        catch (error) {
+
+            console.warn(
+                "Could not clear notification:",
+                notificationId
+            );
+
+        }
+
+    }
+
+
+    // --------------------------------------------------
+    // Remove notification data
+    // --------------------------------------------------
+
+    delete notificationData[
+        notificationId
+    ];
+
+}
+
+
+// ======================================================
+// SCHEDULE NOTIFICATION CLEANUP
+// ======================================================
+
+function scheduleNotificationCleanup(
+    notificationId,
+    duration
+) {
+
+    // --------------------------------------------------
+    // If an old timer exists, remove it first.
+    // --------------------------------------------------
+
+    if (
+        notificationTimers[
+            notificationId
+        ]
+    ) {
+
+        clearTimeout(
+            notificationTimers[
+                notificationId
+            ]
+        );
+
+    }
+
+
+    notificationTimers[
+        notificationId
+    ] = setTimeout(
+
+        () => {
+
+            clearNotificationState(
+                notificationId,
+                true
+            );
+
+        },
+
+        duration * 1000
+
+    );
+
+}
+
+
+// ======================================================
+// PER-DOWNLOAD TEMPORARY STATE
+// ======================================================
+
+const earlyDuplicates = {};
 
 
 // ======================================================
@@ -456,7 +566,7 @@ async function saveActivity(
 
 
     // --------------------------------------------------
-    // TRY DASHBOARD SYNC
+    // SYNC WITH DASHBOARD
     // --------------------------------------------------
 
     await serverRequest(
@@ -572,11 +682,6 @@ async function checkDownloadFilename(
         );
 
 
-    // --------------------------------------------------
-    // Server offline.
-    // Do not store stale information.
-    // --------------------------------------------------
-
     if (!result) {
 
         return;
@@ -594,31 +699,30 @@ async function checkDownloadFilename(
         result.duplicate
     ) {
 
-        await chrome.storage.local.set({
+        // ------------------------------------------------
+        // Store state using THIS download ID.
+        // ------------------------------------------------
 
-            earlyDuplicate: {
+        earlyDuplicates[
+            download.id
+        ] = {
 
-                downloadId:
-                    download.id,
+            newFile:
+                filePath,
 
-                newFile:
-                    filePath,
+            existingFile:
+                result.existing_file ||
+                (
+                    result.duplicates &&
+                    result.duplicates.length > 0
+                        ? result.duplicates[0].path
+                        : null
+                ),
 
-                existingFile:
-                    result.existing_file ||
-                    (
-                        result.duplicates &&
-                        result.duplicates.length > 0
-                            ? result.duplicates[0].path
-                            : null
-                    ),
+            detectedAt:
+                Date.now()
 
-                detectedAt:
-                    Date.now()
-
-            }
-
-        });
+        };
 
 
         console.log(
@@ -646,11 +750,6 @@ chrome.downloads.onCreated.addListener(
             download.filename
         );
 
-
-        // ------------------------------------------------
-        // Filename check is optional.
-        // Never blocks the download.
-        // ------------------------------------------------
 
         try {
 
@@ -746,20 +845,20 @@ chrome.downloads.onChanged.addListener(
             await getSettings();
 
 
-        const earlyData =
-            await chrome.storage.local.get(
-                ["earlyDuplicate"]
-            );
-
+        // --------------------------------------------------
+        // Get ONLY this download's temporary state.
+        // --------------------------------------------------
 
         const earlyDuplicate =
-            earlyData.earlyDuplicate;
+            earlyDuplicates[
+                download.id
+            ];
 
 
         const filenameMatch =
-            earlyDuplicate &&
-            earlyDuplicate.downloadId ===
-                download.id;
+            Boolean(
+                earlyDuplicate
+            );
 
 
         // ==================================================
@@ -790,14 +889,6 @@ chrome.downloads.onChanged.addListener(
                     );
 
 
-                // ------------------------------------------------
-                // SERVER OFFLINE
-                //
-                // IMPORTANT:
-                // Do not treat the old filename match as
-                // a confirmed duplicate.
-                // ------------------------------------------------
-
                 if (!result) {
 
                     console.log(
@@ -805,9 +896,9 @@ chrome.downloads.onChanged.addListener(
                     );
 
 
-                    await chrome.storage.local.remove(
-                        ["earlyDuplicate"]
-                    );
+                    delete earlyDuplicates[
+                        download.id
+                    ];
 
 
                     return;
@@ -900,7 +991,7 @@ chrome.downloads.onChanged.addListener(
 
 
                 // ------------------------------------------------
-                // NOTIFICATION
+                // DUPLICATE NOTIFICATION
                 // ------------------------------------------------
 
                 if (
@@ -987,31 +1078,20 @@ chrome.downloads.onChanged.addListener(
                         );
 
 
-                    setTimeout(
+                    scheduleNotificationCleanup(
 
-                        () => {
+                        notificationId,
 
-                            chrome.notifications.clear(
-                                notificationId
-                            );
-
-
-                            delete notificationData[
-                                notificationId
-                            ];
-
-                        },
-
-                        duration * 1000
+                        duration
 
                     );
 
                 }
 
 
-                await chrome.storage.local.remove(
-                    ["earlyDuplicate"]
-                );
+                delete earlyDuplicates[
+                    download.id
+                ];
 
             }
 
@@ -1056,6 +1136,19 @@ chrome.downloads.onChanged.addListener(
                             Date.now();
 
 
+                        notificationData[
+                            notificationId
+                        ] = {
+
+                            newFile:
+                                filePath,
+
+                            similarFile:
+                                earlyDuplicate.existingFile
+
+                        };
+
+
                         chrome.notifications.create(
 
                             notificationId,
@@ -1092,17 +1185,11 @@ chrome.downloads.onChanged.addListener(
                             );
 
 
-                        setTimeout(
+                        scheduleNotificationCleanup(
 
-                            () => {
+                            notificationId,
 
-                                chrome.notifications.clear(
-                                    notificationId
-                                );
-
-                            },
-
-                            duration * 1000
+                            duration
 
                         );
 
@@ -1140,6 +1227,16 @@ chrome.downloads.onChanged.addListener(
                             Date.now();
 
 
+                        notificationData[
+                            notificationId
+                        ] = {
+
+                            newFile:
+                                filePath
+
+                        };
+
+
                         chrome.notifications.create(
 
                             notificationId,
@@ -1173,17 +1270,11 @@ chrome.downloads.onChanged.addListener(
                             );
 
 
-                        setTimeout(
+                        scheduleNotificationCleanup(
 
-                            () => {
+                            notificationId,
 
-                                chrome.notifications.clear(
-                                    notificationId
-                                );
-
-                            },
-
-                            duration * 1000
+                            duration
 
                         );
 
@@ -1192,9 +1283,9 @@ chrome.downloads.onChanged.addListener(
                 }
 
 
-                await chrome.storage.local.remove(
-                    ["earlyDuplicate"]
-                );
+                delete earlyDuplicates[
+                    download.id
+                ];
 
             }
 
@@ -1207,9 +1298,9 @@ chrome.downloads.onChanged.addListener(
             );
 
 
-            await chrome.storage.local.remove(
-                ["earlyDuplicate"]
-            );
+            delete earlyDuplicates[
+                download.id
+            ];
 
         }
 
@@ -1292,14 +1383,10 @@ chrome.notifications.onButtonClicked.addListener(
                 }
 
 
-                chrome.notifications.clear(
-                    notificationId
+                clearNotificationState(
+                    notificationId,
+                    true
                 );
-
-
-                delete notificationData[
-                    notificationId
-                ];
 
             }
 
@@ -1354,6 +1441,7 @@ chrome.notifications.onButtonClicked.addListener(
 
                         );
 
+
                 if (!response.ok) {
 
                     throw new Error(
@@ -1363,14 +1451,10 @@ chrome.notifications.onButtonClicked.addListener(
                 }
 
 
-                chrome.notifications.clear(
-                    notificationId
+                clearNotificationState(
+                    notificationId,
+                    true
                 );
-
-
-                delete notificationData[
-                    notificationId
-                ];
 
             }
 
@@ -1399,14 +1483,10 @@ chrome.notifications.onButtonClicked.addListener(
             );
 
 
-            chrome.notifications.clear(
-                notificationId
+            clearNotificationState(
+                notificationId,
+                true
             );
-
-
-            delete notificationData[
-                notificationId
-            ];
 
         }
 
@@ -1425,13 +1505,68 @@ chrome.notifications.onClosed.addListener(
         notificationId
     ) => {
 
+        // Chrome already closed it.
+        // Only clean our local state and timer.
+
+        clearNotificationState(
+            notificationId,
+            false
+        );
+
+    }
+
+);
+
+
+// ======================================================
+// CLEAR ALL NOTIFICATION STATE
+// ======================================================
+
+function clearAllNotificationState() {
+
+    // --------------------------------------------------
+    // Clear notification data
+    // --------------------------------------------------
+
+    for (
+        const notificationId
+        of Object.keys(
+            notificationData
+        )
+    ) {
+
         delete notificationData[
             notificationId
         ];
 
     }
 
-);
+
+    // --------------------------------------------------
+    // Clear all timers
+    // --------------------------------------------------
+
+    for (
+        const notificationId
+        of Object.keys(
+            notificationTimers
+        )
+    ) {
+
+        clearTimeout(
+            notificationTimers[
+                notificationId
+            ]
+        );
+
+
+        delete notificationTimers[
+            notificationId
+        ];
+
+    }
+
+}
 
 
 // ======================================================
@@ -1441,6 +1576,23 @@ chrome.notifications.onClosed.addListener(
 chrome.runtime.onStartup.addListener(
 
     async () => {
+
+        clearAllNotificationState();
+
+
+        for (
+            const downloadId
+            of Object.keys(
+                earlyDuplicates
+            )
+        ) {
+
+            delete earlyDuplicates[
+                downloadId
+            ];
+
+        }
+
 
         await chrome.storage.local.remove(
             ["earlyDuplicate"]
@@ -1459,12 +1611,28 @@ chrome.runtime.onInstalled.addListener(
 
     async () => {
 
+        clearAllNotificationState();
+
+
+        for (
+            const downloadId
+            of Object.keys(
+                earlyDuplicates
+            )
+        ) {
+
+            delete earlyDuplicates[
+                downloadId
+            ];
+
+        }
+
+
         await chrome.storage.local.remove(
             ["earlyDuplicate"]
         );
 
 
-        // Make sure local settings exist.
         try {
 
             const result =
