@@ -28,3 +28,14 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.temp
+
+# Build / distribution files
+build/
+dist/
+release/
+release-installer/
+build_env/
+
+# Installer/build configuration
+DuplicateGuard.iss
+build_backend.spec

@@ -3,6 +3,8 @@ import time
 import sqlite3
 import hashlib
 import subprocess
+import sys
+import logging
 
 from send2trash import send2trash
 
@@ -16,16 +18,60 @@ from watchdog.events import FileSystemEventHandler
 # APPLICATION
 # ============================================================
 
-app = Flask(__name__)
+# ------------------------------------------------------------
+# Runtime location
+#
+# Normal Python:
+#   use the folder containing app.py
+#
+# PyInstaller executable:
+#   use the folder containing DuplicateGuard.exe
+#
+# This keeps database/settings outside the temporary PyInstaller
+# extraction directory and gives every installed copy its own data.
+# ------------------------------------------------------------
+
+if getattr(sys, "frozen", False):
+    RUNTIME_DIR = os.path.dirname(
+        os.path.abspath(sys.executable)
+    )
+else:
+    RUNTIME_DIR = os.path.dirname(
+        os.path.abspath(__file__)
+    )
+
+LOG_FILE = os.path.join(
+    RUNTIME_DIR,
+    "duplicate_guard.log"
+)
+
+logging.basicConfig(
+    filename=LOG_FILE,
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(message)s",
+    encoding="utf-8"
+)
+
+logger = logging.getLogger("DuplicateGuard")
+
+logger.info("Duplicate Guard starting")    
+
+TEMPLATES_DIR = os.path.join(
+    RUNTIME_DIR,
+    "templates"
+)
+
+app = Flask(
+    __name__,
+    template_folder=TEMPLATES_DIR
+)
 
 
 # ============================================================
 # PATHS
 # ============================================================
 
-BASE_DIR = os.path.dirname(
-    os.path.abspath(__file__)
-)
+BASE_DIR = RUNTIME_DIR
 
 DATABASE = os.path.join(
     BASE_DIR,
@@ -2388,6 +2434,8 @@ if __name__ == "__main__":
 
     print()
 
+    logger.info("Backend initialization started")
+
 
     create_database()
 
@@ -2451,6 +2499,10 @@ if __name__ == "__main__":
 
 
     try:
+
+        logger.info(
+            "Starting Flask server on http://127.0.0.1:5000"
+        )
 
         app.run(
 
