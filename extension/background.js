@@ -51,6 +51,10 @@ async function getSettings() {
     };
 
 
+    // --------------------------------------------------
+    // 1. Read local extension settings first
+    // --------------------------------------------------
+
     try {
 
         const localResult =
@@ -78,6 +82,10 @@ async function getSettings() {
     }
 
 
+    // --------------------------------------------------
+    // 2. Get latest settings from Flask
+    // --------------------------------------------------
+
     const serverSettings =
         await serverRequest(
             "/settings"
@@ -86,17 +94,24 @@ async function getSettings() {
 
     if (
         serverSettings &&
-        serverSettings.settings
+        typeof serverSettings === "object"
     ) {
+
+        // Flask GET /settings returns the settings
+        // directly, NOT inside a "settings" property.
 
         settings = {
 
             ...settings,
 
-            ...serverSettings.settings
+            ...serverSettings
 
         };
 
+
+        // ------------------------------------------------
+        // 3. Keep extension storage synchronized
+        // ------------------------------------------------
 
         try {
 

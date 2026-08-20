@@ -1,8 +1,8 @@
 {
-    "duplicateNotifications": false,
+    "duplicateNotifications": true,
     "newFileNotifications": true,
     "filenamePrecheck": true,
     "shaVerification": true,
-    "duplicateDuration": 10,
-    "newFileDuration": 5
+    "duplicateDuration": 20,
+    "newFileDuration": 4
 }

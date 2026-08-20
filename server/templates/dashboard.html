@@ -130,6 +130,38 @@
             box-shadow: 0 7px 20px rgba(0, 0, 0, 0.075);
         }
 
+        /* ======================================================
+   STATISTICS VISUAL HIERARCHY
+   ====================================================== */
+
+.cards .card:nth-child(1)::after,
+.cards .card:nth-child(2)::after,
+.cards .card:nth-child(3)::after {
+    background: #9aa0a6;
+}
+
+.cards .card:nth-child(4)::after,
+.cards .card:nth-child(5)::after,
+.cards .card:nth-child(6)::after {
+    background: #6f767d;
+}
+
+.cards .card:nth-child(7)::after {
+    background: #444a50;
+}
+
+.cards .card:nth-child(7) {
+    grid-column: span 1;
+}
+
+@media (min-width: 1101px) {
+
+    .cards .card:nth-child(7) {
+        grid-column: span 1;
+    }
+
+}
+
         .card::after {
             content: "";
             position: absolute;
@@ -184,10 +216,25 @@
         }
 
         .section-header h2 {
-            margin: 0;
-            font-size: 18px;
-            letter-spacing: -0.2px;
-        }
+    margin: 0;
+
+    font-size: 18px;
+    font-weight: 750;
+    letter-spacing: -0.2px;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #202326;
+}
+
+/* Small visual divider under section headings */
+.section-header {
+    position: relative;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eceeef;
+}
 
         .filters {
             display: grid;
@@ -404,10 +451,57 @@
         }
 
         .no-duplicates {
-            text-align: center;
-            padding: 35px;
-            color: #777;
-        }
+    text-align: center;
+
+    padding: 38px 24px;
+
+    color: #666;
+
+    background: #fafbfc;
+
+    border: 1px dashed #d9dde1;
+
+    border-radius: 11px;
+
+    font-size: 13px;
+
+    line-height: 1.5;
+}
+
+
+/* ======================================================
+   EMPTY STATE POLISH
+   ====================================================== */
+
+.activity-empty,
+.history-empty {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-height: 85px;
+
+    padding: 22px;
+
+    color: #73797e;
+
+    background: #fafbfc;
+
+    border: 1px dashed #d9dde1;
+
+    border-radius: 10px;
+
+    font-size: 12px;
+
+    line-height: 1.5;
+}
+
+
+.activity-empty::first-line,
+.history-empty::first-line {
+    font-weight: 600;
+}
 
         .folder {
             display: flex;
@@ -770,6 +864,86 @@
             color: #888;
             font-size: 11px;
         }
+
+        /* ======================================================
+   DASHBOARD NAVIGATION
+   ====================================================== */
+
+.dashboard-nav {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    padding: 10px;
+    margin-bottom: 20px;
+
+    background: white;
+    border: 1px solid #e7e9ec;
+    border-radius: 12px;
+
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.045);
+
+    position: sticky;
+    top: 12px;
+    z-index: 50;
+}
+
+.dashboard-nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 8px 11px;
+
+    border-radius: 8px;
+
+    color: #555b61;
+    background: #f4f5f6;
+
+    text-decoration: none;
+
+    font-size: 12px;
+    font-weight: 650;
+
+    transition:
+        background 0.18s ease,
+        color 0.18s ease,
+        transform 0.18s ease;
+}
+
+.dashboard-nav a:hover {
+    background: #222;
+    color: white;
+    transform: translateY(-1px);
+}
+
+.dashboard-nav a:focus-visible {
+    outline: 2px solid #9aa0a6;
+    outline-offset: 2px;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+.dashboard-anchor {
+    scroll-margin-top: 85px;
+}
+
+@media (max-width: 700px) {
+
+    .dashboard-nav {
+        position: static;
+        gap: 5px;
+    }
+
+    .dashboard-nav a {
+        flex: 1 1 auto;
+        font-size: 11px;
+        padding: 8px 7px;
+    }
+
+}
         @media (max-width: 1100px) and (min-width: 901px) {
 
             .container {
@@ -951,11 +1125,50 @@
 
     </header>
 
+    <!-- ======================================================
+     DASHBOARD NAVIGATION
+     ====================================================== -->
+
+<nav
+    class="dashboard-nav"
+    aria-label="Dashboard sections"
+>
+
+    <a href="#statisticsSection">
+        📊 Statistics
+    </a>
+
+    <a href="#recentActivitySection">
+        📜 Recent Activity
+    </a>
+
+    <a href="#historySection">
+        📚 History
+    </a>
+
+    <a href="#duplicatesSection">
+        ♻️ Duplicates
+    </a>
+
+    <a href="#foldersSection">
+        📁 Folders
+    </a>
+
+    <a href="#settingsSection">
+        ⚙️ Settings
+    </a>
+
+    <a href="#fileTypesSection">
+        📄 File Types
+    </a>
+
+</nav>
+
 
 
     <!-- STATISTICS -->
 
-    <div class="cards">
+    <div class="cards dashboard-anchor" id="statisticsSection">
 
         <div class="card">
 
@@ -1098,7 +1311,7 @@
 
     <!-- RECENT ACTIVITY -->
 
-<div class="section">
+<div class="section dashboard-anchor" id="recentActivitySection">
 
     <div class="section-header">
 
@@ -1129,7 +1342,7 @@
 
     <!-- FULL HISTORY -->
 
-    <div class="section">
+    <div class="section dashboard-anchor" id="historySection">
 
         <div class="section-header">
 
@@ -1222,7 +1435,7 @@
 
     <!-- DUPLICATE GROUPS -->
 
-    <div class="section">
+    <div class="section dashboard-anchor" id="duplicatesSection">
 
         <div class="section-header">
 
@@ -1312,7 +1525,7 @@
 
     <!-- FOLDERS -->
 
-    <div class="section">
+    <div class="section dsahboard-anchor" id="foldersSection">
 
         <div class="section-header">
 
@@ -1527,7 +1740,7 @@
 
     <!-- SUPPORTED FILE TYPES -->
 
-    <div class="section">
+    <div class="section dashboard-anchor" id="fileTypesSection">
 
         <div class="section-header">
 
@@ -4004,7 +4217,7 @@ const DASHBOARD_DEFAULT_SETTINGS = {
 
     duplicateNotifications: true,
 
-    newNotifications: true,
+    newFileNotifications: true,
 
     filenamePrecheck: true,
 
@@ -4012,7 +4225,7 @@ const DASHBOARD_DEFAULT_SETTINGS = {
 
     duplicateDuration: 10,
 
-    newDuration: 5
+    newFileDuration: 5
 
 };
 
@@ -4175,7 +4388,7 @@ function populateDashboardSettings() {
         "settingNewNotification"
     ).checked =
         Boolean(
-            settings.newNotifications
+            settings.newFileNotifications
         );
 
 
@@ -4204,7 +4417,7 @@ function populateDashboardSettings() {
     document.getElementById(
         "settingNewDuration"
     ).value =
-        settings.newDuration;
+        settings.newFileDuration;
 
 }
 
@@ -4279,7 +4492,7 @@ async function saveDashboardSettings() {
             getNumberSetting(
                 "settingNewDuration",
                 DASHBOARD_DEFAULT_SETTINGS
-                    .newDuration
+                    .newFileDuration
             )
 
     };
