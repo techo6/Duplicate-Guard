@@ -1368,13 +1368,31 @@ def status():
     cursor = connection.cursor()
 
 
+    # ==================================================
+    # TOTAL INDEXED FILES
+    # ==================================================
+
     cursor.execute("""
         SELECT COUNT(*)
         FROM files
     """)
 
-
     file_count = cursor.fetchone()[0]
+
+
+    # ==================================================
+    # TOTAL INDEXED STORAGE
+    # ==================================================
+
+    cursor.execute("""
+        SELECT COALESCE(
+            SUM(file_size),
+            0
+        )
+        FROM files
+    """)
+
+    total_storage = cursor.fetchone()[0]
 
 
     connection.close()
@@ -1390,6 +1408,9 @@ def status():
 
         "indexed_files":
             file_count,
+
+        "total_storage":
+            total_storage,
 
         "folders":
             get_folders(),

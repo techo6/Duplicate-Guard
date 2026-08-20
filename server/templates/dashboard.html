@@ -398,6 +398,14 @@
             font-size: 11px;
         }
 
+        @media (max-width: 1100px) {
+
+    .cards {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+}
+
         @media (max-width: 850px) {
 
             .cards {
@@ -570,6 +578,52 @@
             </div>
 
         </div>
+
+    <div class="card">
+
+    <h3>
+        ♻️ Recoverable Storage
+    </h3>
+
+    <div
+        class="number"
+        id="recoverableSpace"
+    >
+        -
+    </div>
+
+</div>
+
+<div class="card">
+
+    <h3>
+        💽 Total Indexed Storage
+    </h3>
+
+    <div
+        class="number"
+        id="totalStorage"
+    >
+        -
+    </div>
+
+</div>
+
+
+<div class="card">
+
+    <h3>
+        📈 Storage Efficiency
+    </h3>
+
+    <div
+        class="number"
+        id="storageEfficiency"
+    >
+        -
+    </div>
+
+</div>
 
     </div>
 
@@ -815,8 +869,52 @@ async function loadDashboard() {
             formatBytes(
                 duplicateData.total_wasted_space
             );
+        document
+            .getElementById("recoverableSpace")
+            .textContent =
+            formatBytes(
+                duplicateData.total_wasted_space
+            );
+
+        const totalStorage =
+    Number(
+        data.total_storage || 0
+    );
 
 
+const wastedStorage =
+    Number(
+        duplicateData.total_wasted_space || 0
+    );
+
+
+const efficiency =
+    totalStorage > 0
+
+        ? (
+            (
+                totalStorage -
+                wastedStorage
+            ) /
+            totalStorage
+        ) * 100
+
+        : 100;
+
+
+document
+    .getElementById("totalStorage")
+    .textContent =
+    formatBytes(
+        totalStorage
+    );
+
+
+document
+    .getElementById("storageEfficiency")
+    .textContent =
+    efficiency.toFixed(1) +
+    "%";    
         allDuplicateGroups =
             duplicateData.groups || [];
 
