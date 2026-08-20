@@ -398,6 +398,134 @@
             font-size: 11px;
         }
 
+        .activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px;
+    border: 1px solid #e2e2e2;
+    border-radius: 9px;
+    background: #fafafa;
+}
+
+.activity-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.activity-content {
+    min-width: 0;
+    flex: 1;
+}
+
+.activity-title {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.activity-file {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    word-break: break-word;
+}
+
+.activity-path {
+    margin-top: 3px;
+    color: #777;
+    font-size: 11px;
+    word-break: break-all;
+}
+
+.activity-time {
+    margin-top: 5px;
+    color: #999;
+    font-size: 10px;
+}
+
+.activity-empty {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+}
+
+        .history-toolbar {
+            display: grid;
+            grid-template-columns: minmax(250px, 1fr) 180px 180px;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 13px;
+            border: 1px solid #e2e2e2;
+            border-radius: 9px;
+            background: #fafafa;
+        }
+
+        .history-icon {
+            font-size: 21px;
+            flex-shrink: 0;
+        }
+
+        .history-content {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .history-title {
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .history-file {
+            margin-top: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .history-path {
+            margin-top: 3px;
+            color: #777;
+            font-size: 11px;
+            word-break: break-all;
+        }
+
+        .history-time {
+            margin-top: 5px;
+            color: #999;
+            font-size: 10px;
+        }
+
+        .history-empty {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+        }
+
+        .history-note {
+            margin-top: 12px;
+            color: #888;
+            font-size: 11px;
+        }
+
+
         @media (max-width: 1100px) {
 
     .cards {
@@ -412,7 +540,8 @@
                 grid-template-columns: repeat(2, 1fr);
             }
 
-            .filters {
+            .filters,
+            .history-toolbar {
                 grid-template-columns: 1fr;
             }
 
@@ -503,7 +632,7 @@
 
         <button
             class="refresh"
-            onclick="loadDashboard()"
+            onclick="refreshAll()"
         >
             🔄 Refresh
         </button>
@@ -627,6 +756,128 @@
 
     </div>
 
+    <!-- RECENT ACTIVITY -->
+
+<div class="section">
+
+    <div class="section-header">
+
+        <h2>
+            📜 Recent Activity
+        </h2>
+
+        <button
+            class="refresh"
+            onclick="loadActivity()"
+        >
+            🔄 Refresh
+        </button>
+
+    </div>
+
+
+    <div
+        class="activity-list"
+        id="activityList"
+    >
+
+        Loading activity...
+
+    </div>
+
+</div>
+
+    <!-- FULL HISTORY -->
+
+    <div class="section">
+
+        <div class="section-header">
+
+            <h2>
+                📚 History
+            </h2>
+
+            <button
+                class="refresh"
+                onclick="loadHistory()"
+            >
+                🔄 Refresh
+            </button>
+
+        </div>
+
+        <div class="history-toolbar">
+
+            <input
+                type="text"
+                class="search-box"
+                id="historySearch"
+                placeholder="🔎 Search history..."
+                oninput="applyHistoryFilters()"
+            >
+
+            <select
+                class="filter-select"
+                id="historyTypeFilter"
+                onchange="applyHistoryFilters()"
+            >
+
+                <option value="all">
+                    All Activity
+                </option>
+
+                <option value="duplicate">
+                    ⚠️ Duplicate
+                </option>
+
+                <option value="new">
+                    🟢 New File
+                </option>
+
+                <option value="similar">
+                    ℹ️ Similar Filename
+                </option>
+
+            </select>
+
+            <select
+                class="filter-select"
+                id="historySortFilter"
+                onchange="applyHistoryFilters()"
+            >
+
+                <option value="newest">
+                    Newest First
+                </option>
+
+                <option value="oldest">
+                    Oldest First
+                </option>
+
+            </select>
+
+        </div>
+
+        <div
+            class="history-count"
+            id="historyCount"
+        >
+            Loading history...
+        </div>
+
+        <div
+            class="history-list"
+            id="historyList"
+        >
+            Loading history...
+        </div>
+
+        <div class="history-note">
+            History is kept separately from Recent Activity and uses the
+            stored activity records returned by Duplicate Guard.
+        </div>
+
+    </div>
 
 
     <!-- DUPLICATE GROUPS -->
@@ -793,6 +1044,688 @@
 <script>
 
 let allDuplicateGroups = [];
+
+let allHistoryActivities = [];
+
+// ======================================================
+// LOAD RECENT ACTIVITY
+// ======================================================
+
+async function loadActivity() {
+
+    const container =
+        document.getElementById(
+            "activityList"
+        );
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/activity?limit=10&time=" +
+                Date.now()
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Activity API error: " +
+                response.status
+            );
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        const activities =
+            data.activities || [];
+
+
+        container.innerHTML = "";
+
+
+        if (
+            activities.length === 0
+        ) {
+
+            container.innerHTML = `
+
+                <div class="activity-empty">
+
+                    📭 No recent activity.
+
+                </div>
+
+            `;
+
+            return;
+
+        }
+
+
+        activities.forEach(
+            activity => {
+
+                const item =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                item.className =
+                    "activity-item";
+
+
+                let icon =
+                    "ℹ️";
+
+                let title =
+                    "Activity";
+
+
+                if (
+                    activity.type ===
+                    "duplicate"
+                ) {
+
+                    icon =
+                        "⚠️";
+
+                    title =
+                        "Duplicate Detected";
+
+                }
+
+                else if (
+                    activity.type ===
+                    "new"
+                ) {
+
+                    icon =
+                        "🟢";
+
+                    title =
+                        "New File";
+
+                }
+
+
+                const fileName =
+                    getActivityFileName(
+                        activity.file
+                    );
+
+
+                let extraPath = "";
+
+
+                if (
+                    activity.type ===
+                        "duplicate" &&
+                    activity.existingFile
+                ) {
+
+                    extraPath = `
+
+                        <div class="activity-path">
+
+                            Existing:
+                            ${escapeHtml(
+                                activity.existingFile
+                            )}
+
+                        </div>
+
+                    `;
+
+                }
+
+                else if (
+                    activity.similarFile
+                ) {
+
+                    extraPath = `
+
+                        <div class="activity-path">
+
+                            Similar:
+                            ${escapeHtml(
+                                activity.similarFile
+                            )}
+
+                        </div>
+
+                    `;
+
+                }
+
+
+                item.innerHTML = `
+
+                    <div class="activity-icon">
+
+                        ${icon}
+
+                    </div>
+
+
+                    <div class="activity-content">
+
+                        <div class="activity-title">
+
+                            ${title}
+
+                        </div>
+
+
+                        <div class="activity-file">
+
+                            ${escapeHtml(
+                                fileName
+                            )}
+
+                        </div>
+
+
+                        <div class="activity-path">
+
+                            ${escapeHtml(
+                                activity.file
+                            )}
+
+                        </div>
+
+
+                        ${extraPath}
+
+
+                        <div class="activity-time">
+
+                            ${formatActivityTime(
+                                activity.time
+                            )}
+
+                        </div>
+
+                    </div>
+
+                `;
+
+
+                container.appendChild(
+                    item
+                );
+
+            }
+        );
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Activity error:",
+            error
+        );
+
+
+        container.innerHTML = `
+
+            <div class="activity-empty">
+
+                ⚠️ Could not load recent activity.
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+// ======================================================
+// ACTIVITY FILE NAME
+// ======================================================
+
+function getActivityFileName(
+    filePath
+) {
+
+    if (!filePath) {
+
+        return "Unknown file";
+
+    }
+
+
+    return filePath
+        .split("\\")
+        .pop();
+
+}
+
+
+// ======================================================
+// ACTIVITY TIME
+// ======================================================
+
+function formatActivityTime(
+    timestamp
+) {
+
+    if (!timestamp) {
+
+        return "";
+
+    }
+
+
+    const date =
+        new Date(
+            Number(timestamp) * 1000
+        );
+
+
+    if (
+        Number.isNaN(
+            date.getTime()
+        )
+    ) {
+
+        return "";
+
+    }
+
+
+    return date.toLocaleString();
+
+}
+
+// ======================================================
+// LOAD FULL HISTORY VIEW
+// ======================================================
+
+async function loadHistory() {
+
+    const list =
+        document.getElementById(
+            "historyList"
+        );
+
+
+    const count =
+        document.getElementById(
+            "historyCount"
+        );
+
+
+    try {
+
+        list.innerHTML = `
+            <div class="history-empty">
+                Loading history...
+            </div>
+        `;
+
+
+        const response =
+            await fetch(
+                "/activity?limit=50&time=" +
+                Date.now()
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "History API error: " +
+                response.status
+            );
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        allHistoryActivities =
+            data.activities || [];
+
+
+        applyHistoryFilters();
+
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "History error:",
+            error
+        );
+
+
+        count.textContent =
+            "History could not be loaded.";
+
+
+        list.innerHTML = `
+            <div class="history-empty">
+                ⚠️ Could not load history.
+            </div>
+        `;
+
+    }
+
+}
+
+
+// ======================================================
+// APPLY HISTORY FILTERS
+// ======================================================
+
+function applyHistoryFilters() {
+
+    const search =
+        (
+            document
+                .getElementById(
+                    "historySearch"
+                )
+                .value ||
+            ""
+        )
+        .toLowerCase()
+        .trim();
+
+
+    const type =
+        document
+            .getElementById(
+                "historyTypeFilter"
+            )
+            .value;
+
+
+    const sort =
+        document
+            .getElementById(
+                "historySortFilter"
+            )
+            .value;
+
+
+    let activities =
+        [...allHistoryActivities];
+
+
+    if (search) {
+
+        activities =
+            activities.filter(
+                activity => {
+
+                    const file =
+                        (
+                            activity.file ||
+                            ""
+                        ).toLowerCase();
+
+
+                    const existing =
+                        (
+                            activity.existingFile ||
+                            ""
+                        ).toLowerCase();
+
+
+                    const similar =
+                        (
+                            activity.similarFile ||
+                            ""
+                        ).toLowerCase();
+
+
+                    return (
+                        file.includes(search) ||
+                        existing.includes(search) ||
+                        similar.includes(search)
+                    );
+
+                }
+            );
+
+    }
+
+
+    if (type !== "all") {
+
+        activities =
+            activities.filter(
+                activity =>
+                    activity.type === type
+            );
+
+    }
+
+
+    activities.sort(
+        (a, b) => {
+
+            const first =
+                Number(a.time || 0);
+
+            const second =
+                Number(b.time || 0);
+
+
+            return sort === "oldest"
+                ? first - second
+                : second - first;
+
+        }
+    );
+
+
+    renderHistory(
+        activities
+    );
+
+}
+
+
+// ======================================================
+// RENDER HISTORY
+// ======================================================
+
+function renderHistory(
+    activities
+) {
+
+    const list =
+        document.getElementById(
+            "historyList"
+        );
+
+
+    const count =
+        document.getElementById(
+            "historyCount"
+        );
+
+
+    count.textContent =
+        activities.length +
+        " history record" +
+        (
+            activities.length === 1
+                ? ""
+                : "s"
+        ) +
+        " shown";
+
+
+    list.innerHTML = "";
+
+
+    if (
+        activities.length === 0
+    ) {
+
+        list.innerHTML = `
+            <div class="history-empty">
+                📭 No matching history records.
+            </div>
+        `;
+
+        return;
+
+    }
+
+
+    activities.forEach(
+        activity => {
+
+            const item =
+                document.createElement(
+                    "div"
+                );
+
+
+            item.className =
+                "history-item";
+
+
+            let icon = "ℹ️";
+            let title = "Activity";
+
+
+            if (
+                activity.type ===
+                "duplicate"
+            ) {
+
+                icon = "⚠️";
+                title =
+                    "Duplicate Detected";
+
+            }
+
+            else if (
+                activity.type ===
+                "new"
+            ) {
+
+                icon = "🟢";
+                title =
+                    "New File";
+
+            }
+
+            else if (
+                activity.type ===
+                "similar"
+            ) {
+
+                icon = "ℹ️";
+                title =
+                    "Similar Filename";
+
+            }
+
+
+            const fileName =
+                getActivityFileName(
+                    activity.file
+                );
+
+
+            let detail = "";
+
+
+            if (
+                activity.existingFile
+            ) {
+
+                detail = `
+                    <div class="history-path">
+                        Existing:
+                        ${escapeHtml(
+                            activity.existingFile
+                        )}
+                    </div>
+                `;
+
+            }
+
+            else if (
+                activity.similarFile
+            ) {
+
+                detail = `
+                    <div class="history-path">
+                        Similar:
+                        ${escapeHtml(
+                            activity.similarFile
+                        )}
+                    </div>
+                `;
+
+            }
+
+
+            item.innerHTML = `
+
+                <div class="history-icon">
+                    ${icon}
+                </div>
+
+                <div class="history-content">
+
+                    <div class="history-title">
+                        ${title}
+                    </div>
+
+                    <div class="history-file">
+                        ${escapeHtml(
+                            fileName
+                        )}
+                    </div>
+
+                    <div class="history-path">
+                        ${escapeHtml(
+                            activity.file || ""
+                        )}
+                    </div>
+
+                    ${detail}
+
+                    <div class="history-time">
+                        ${formatActivityTime(
+                            activity.time
+                        )}
+                    </div>
+
+                </div>
+
+            `;
+
+
+            list.appendChild(
+                item
+            );
+
+        }
+    );
+
+}
 
 
 // ======================================================
@@ -2519,10 +3452,25 @@ function escapeHtml(text) {
 
 
 // ======================================================
+// REFRESH ALL
+// ======================================================
+
+async function refreshAll() {
+
+    await loadDashboard();
+
+    await loadActivity();
+
+    await loadHistory();
+
+}
+
+// ======================================================
 // START
 // ======================================================
 
 loadDashboard();
+loadHistory();
 
 </script>
 

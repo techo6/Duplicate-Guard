@@ -249,9 +249,17 @@ function getFileName(
 // SAVE DOWNLOAD HISTORY
 // ======================================================
 
+// ======================================================
+// SAVE DOWNLOAD HISTORY
+// ======================================================
+
 async function saveActivity(
     activity
 ) {
+
+    // ----------------------------------------------
+    // SAVE LOCALLY
+    // ----------------------------------------------
 
     try {
 
@@ -289,7 +297,70 @@ async function saveActivity(
     catch (error) {
 
         console.warn(
-            "Could not save download history."
+            "Could not save local download history."
+        );
+
+    }
+
+
+    // ----------------------------------------------
+    // SEND TO DASHBOARD SERVER
+    // ----------------------------------------------
+
+    try {
+
+        await serverRequest(
+
+            "/activity",
+
+            {
+
+                method:
+                    "POST",
+
+                headers: {
+
+                    "Content-Type":
+                        "application/json"
+
+                },
+
+                body:
+                    JSON.stringify({
+
+                        type:
+                            activity.type,
+
+                        file:
+                            activity.file,
+
+                        existingFile:
+                            activity.existingFile ||
+                            null,
+
+                        similarFile:
+                            activity.similarFile ||
+                            null,
+
+                        time:
+                            activity.time ||
+                            Date.now()
+
+                    })
+
+            }
+
+        );
+
+    }
+
+    catch (error) {
+
+        // Never allow activity syncing
+        // to interfere with downloads.
+
+        console.warn(
+            "Could not sync activity with dashboard."
         );
 
     }

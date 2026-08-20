@@ -2,11 +2,12 @@ import os
 import time
 import sqlite3
 import hashlib
-import threading
 import subprocess
+
 from send2trash import send2trash
 
 from flask import Flask, jsonify, request, render_template
+
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
 
@@ -84,6 +85,10 @@ def get_connection():
         DATABASE
     )
 
+    # Allow database rows to be accessed by
+    # both index and column name.
+    connection.row_factory = sqlite3.Row
+
     return connection
 
 
@@ -112,6 +117,25 @@ def create_database():
             file_size INTEGER,
 
             modified_time REAL
+
+        )
+    """)
+
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS activity (
+
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+            activity_type TEXT NOT NULL,
+
+            file_path TEXT NOT NULL,
+
+            existing_file TEXT,
+
+            similar_file TEXT,
+
+            created_at REAL NOT NULL
 
         )
     """)
@@ -387,13 +411,14 @@ def get_folders():
 
         folders.append({
 
-            "id": row[0],
+            "id":
+                row[0],
 
-            "path": row[1],
+            "path":
+                row[1],
 
-            "enabled": bool(
-                row[2]
-            )
+            "enabled":
+                bool(row[2])
 
         })
 
@@ -490,9 +515,11 @@ def add_folder():
 
     return jsonify({
 
-        "success": True,
+        "success":
+            True,
 
-        "folder": folder_path
+        "folder":
+            folder_path
 
     })
 
@@ -589,7 +616,8 @@ def remove_folder():
 
     return jsonify({
 
-        "success": True,
+        "success":
+            True,
 
         "folder":
             folder_path
@@ -717,7 +745,12 @@ def find_duplicates(
     duplicates = []
 
 
-    for path, name in rows:
+    for row in rows:
+
+        path = row[0]
+
+        name = row[1]
+
 
         if os.path.exists(
             path
@@ -725,9 +758,11 @@ def find_duplicates(
 
             duplicates.append({
 
-                "path": path,
+                "path":
+                    path,
 
-                "name": name
+                "name":
+                    name
 
             })
 
@@ -897,7 +932,8 @@ def check_name():
 
         return jsonify({
 
-            "duplicate": False,
+            "duplicate":
+                False,
 
             "message":
                 "No filename supplied."
@@ -1004,9 +1040,11 @@ def check_file():
 
         return jsonify({
 
-            "supported": False,
+            "supported":
+                False,
 
-            "duplicate": False,
+            "duplicate":
+                False,
 
             "message":
                 "File type is not supported."
@@ -1043,47 +1081,44 @@ def check_file():
 
     return jsonify({
 
-    "supported": True,
+        "supported":
+            True,
 
-    "duplicate":
-        len(duplicates) > 0,
+        "duplicate":
+            len(duplicates) > 0,
 
-    "file_name":
-        os.path.basename(
-            file_path
-        ),
+        "file_name":
+            os.path.basename(
+                file_path
+            ),
 
-    "file_path":
-        os.path.abspath(
-            file_path
-        ),
+        "file_path":
+            os.path.abspath(
+                file_path
+            ),
 
-    "file_type":
-        os.path.splitext(
-            file_path
-        )[1].lower(),
+        "file_type":
+            os.path.splitext(
+                file_path
+            )[1].lower(),
 
-    "hash":
-        file_hash,
+        "hash":
+            file_hash,
 
-    "duplicates":
-        duplicates,
+        "duplicates":
+            duplicates,
 
-    # ----------------------------------------------
-    # First existing duplicate
-    # ----------------------------------------------
+        "existing_file":
+            duplicates[0]["path"]
+            if duplicates
+            else None,
 
-    "existing_file":
-        duplicates[0]["path"]
-        if duplicates
-        else None,
+        "existing_name":
+            duplicates[0]["name"]
+            if duplicates
+            else None
 
-    "existing_name":
-        duplicates[0]["name"]
-        if duplicates
-        else None
-
-})
+    })
 
 
 # ============================================================
@@ -1111,7 +1146,8 @@ def open_file():
 
         return jsonify({
 
-            "success": False,
+            "success":
+                False,
 
             "error":
                 "No file path provided"
@@ -1134,7 +1170,8 @@ def open_file():
 
         return jsonify({
 
-            "success": False,
+            "success":
+                False,
 
             "error":
                 "File does not exist",
@@ -1147,8 +1184,6 @@ def open_file():
 
     try:
 
-        # Windows native file opening
-
         os.startfile(
             file_path
         )
@@ -1156,7 +1191,8 @@ def open_file():
 
         return jsonify({
 
-            "success": True,
+            "success":
+                True,
 
             "path":
                 file_path
@@ -1168,7 +1204,8 @@ def open_file():
 
         return jsonify({
 
-            "success": False,
+            "success":
+                False,
 
             "error":
                 str(e)
@@ -1177,7 +1214,7 @@ def open_file():
 
 
 # ============================================================
-# REVEAL FILE IN WINDOWS EXPLORER
+# REVEAL FILE
 # ============================================================
 
 @app.route(
@@ -1201,7 +1238,8 @@ def reveal_file():
 
         return jsonify({
 
-            "success": False,
+            "success":
+                False,
 
             "error":
                 "No file path provided"
@@ -1224,7 +1262,8 @@ def reveal_file():
 
         return jsonify({
 
-            "success": False,
+            "success":
+                False,
 
             "error":
                 "File does not exist",
@@ -1237,14 +1276,6 @@ def reveal_file():
 
     try:
 
-        # IMPORTANT:
-        #
-        # /select,<file>
-        # must be passed as ONE argument.
-        #
-        # This opens Explorer and highlights
-        # the exact file.
-
         subprocess.Popen([
 
             "explorer.exe",
@@ -1256,7 +1287,8 @@ def reveal_file():
 
         return jsonify({
 
-            "success": True,
+            "success":
+                True,
 
             "path":
                 file_path
@@ -1268,7 +1300,8 @@ def reveal_file():
 
         return jsonify({
 
-            "success": False,
+            "success":
+                False,
 
             "error":
                 str(e)
@@ -1317,15 +1350,11 @@ def delete_file():
 
     try:
 
-        # Move the file to the Windows Recycle Bin
-        # instead of permanently deleting it.
         send2trash(
             file_path
         )
 
 
-        # Remove it from Duplicate Guard's index
-        # because it is no longer at the original path.
         remove_file(
             file_path
         )
@@ -1333,7 +1362,8 @@ def delete_file():
 
         return jsonify({
 
-            "success": True,
+            "success":
+                True,
 
             "message":
                 "File moved to Recycle Bin",
@@ -1348,7 +1378,8 @@ def delete_file():
 
         return jsonify({
 
-            "success": False,
+            "success":
+                False,
 
             "error":
                 str(e)
@@ -1368,10 +1399,6 @@ def status():
     cursor = connection.cursor()
 
 
-    # ==================================================
-    # TOTAL INDEXED FILES
-    # ==================================================
-
     cursor.execute("""
         SELECT COUNT(*)
         FROM files
@@ -1379,10 +1406,6 @@ def status():
 
     file_count = cursor.fetchone()[0]
 
-
-    # ==================================================
-    # TOTAL INDEXED STORAGE
-    # ==================================================
 
     cursor.execute("""
         SELECT COALESCE(
@@ -1460,10 +1483,6 @@ def calculate_keep_score(
     reasons = []
 
 
-    # --------------------------------------------------------
-    # Filename quality
-    # --------------------------------------------------------
-
     lower_name = file_name.lower()
 
 
@@ -1508,10 +1527,6 @@ def calculate_keep_score(
         )
 
 
-    # --------------------------------------------------------
-    # Downloads folder preference
-    # --------------------------------------------------------
-
     downloads_folder = os.path.abspath(
 
         os.path.join(
@@ -1548,10 +1563,6 @@ def calculate_keep_score(
             "Stored outside Downloads"
         )
 
-
-    # --------------------------------------------------------
-    # Modification date
-    # --------------------------------------------------------
 
     try:
 
@@ -1615,7 +1626,9 @@ def get_duplicate_groups():
     duplicate_groups = []
 
 
-    for file_hash, file_count in groups:
+    for group_row in groups:
+
+        file_hash = group_row[0]
 
 
         cursor.execute("""
@@ -1638,12 +1651,15 @@ def get_duplicate_groups():
         file_list = []
 
 
-        for (
-            path,
-            name,
-            size,
-            modified
-        ) in rows:
+        for row in rows:
+
+            path = row[0]
+
+            name = row[1]
+
+            size = row[2]
+
+            modified = row[3]
 
 
             if not os.path.exists(
@@ -1715,7 +1731,7 @@ def get_duplicate_groups():
         )
 
 
-        recommended_size =file_list[
+        recommended_size = file_list[
                 recommended_index
             ]["size"]
 
@@ -1806,6 +1822,198 @@ def duplicates():
     })
 
 
+# ======================================================
+# ACTIVITY - SAVE
+# ======================================================
+
+@app.route(
+    "/activity",
+    methods=["POST"]
+)
+def add_activity():
+
+    data = request.get_json(
+            silent=True
+        ) or {}
+
+
+    activity_type = (
+        data.get("type") or ""
+    ).strip()
+
+
+    file_path = (
+        data.get("file") or ""
+    ).strip()
+
+
+    existing_file = data.get(
+            "existingFile"
+        )
+
+
+    similar_file = data.get(
+            "similarFile"
+        )
+
+
+    if not activity_type or not file_path:
+
+        return jsonify({
+
+            "error":
+                "Activity type and file are required."
+
+        }), 400
+
+
+    connection = get_connection()
+
+
+    cursor = connection.cursor()
+
+
+    cursor.execute("""
+        INSERT INTO activity (
+            activity_type,
+            file_path,
+            existing_file,
+            similar_file,
+            created_at
+        )
+        VALUES (?, ?, ?, ?, ?)
+    """, (
+
+        activity_type,
+
+        file_path,
+
+        existing_file,
+
+        similar_file,
+
+        time.time()
+
+    ))
+
+
+    connection.commit()
+
+
+    activity_id = cursor.lastrowid
+
+
+    connection.close()
+
+
+    return jsonify({
+
+        "success":
+            True,
+
+        "id":
+            activity_id
+
+    })
+
+
+# ======================================================
+# ACTIVITY - GET RECENT
+# ======================================================
+
+@app.route(
+    "/activity",
+    methods=["GET"]
+)
+def get_activity():
+
+    try:
+
+        limit = int(
+                request.args.get(
+                    "limit",
+                    10
+                )
+            )
+
+    except ValueError:
+
+        limit = 10
+
+
+    limit = max(
+            1,
+            min(
+                limit,
+                50
+            )
+        )
+
+
+    connection = get_connection()
+
+
+    cursor = connection.cursor()
+
+
+    cursor.execute("""
+        SELECT
+            id,
+            activity_type,
+            file_path,
+            existing_file,
+            similar_file,
+            created_at
+        FROM activity
+        ORDER BY created_at DESC
+        LIMIT ?
+    """, (
+        limit,
+    ))
+
+
+    rows = cursor.fetchall()
+
+
+    connection.close()
+
+
+    activities = []
+
+
+    for row in rows:
+
+        activities.append({
+
+            "id":
+                row["id"],
+
+            "type":
+                row["activity_type"],
+
+            "file":
+                row["file_path"],
+
+            "existingFile":
+                row["existing_file"],
+
+            "similarFile":
+                row["similar_file"],
+
+            "time":
+                row["created_at"]
+
+        })
+
+
+    return jsonify({
+
+        "activities":
+            activities
+
+    })
+
+
 # ============================================================
 # MAIN
 # ============================================================
@@ -1832,10 +2040,6 @@ if __name__ == "__main__":
     create_database()
 
 
-    # ------------------------------------------------
-    # Add Downloads automatically
-    # ------------------------------------------------
-
     downloads = os.path.abspath(
 
         os.path.join(
@@ -1850,6 +2054,7 @@ if __name__ == "__main__":
 
 
     connection = get_connection()
+
 
     cursor = connection.cursor()
 
@@ -1874,10 +2079,6 @@ if __name__ == "__main__":
     connection.close()
 
 
-    # ------------------------------------------------
-    # Index monitored folders
-    # ------------------------------------------------
-
     folders = get_folders()
 
 
@@ -1894,16 +2095,8 @@ if __name__ == "__main__":
                 )
 
 
-    # ------------------------------------------------
-    # Start watchers
-    # ------------------------------------------------
-
     observers = start_watchers()
 
-
-    # ------------------------------------------------
-    # Start Flask
-    # ------------------------------------------------
 
     try:
 
